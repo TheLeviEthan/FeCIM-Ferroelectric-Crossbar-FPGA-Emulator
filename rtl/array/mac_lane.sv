@@ -95,7 +95,7 @@ module mac_lane
     //-------------------------------------------------------------------------
     logic signed [W_N_W-1:0]  w_n;
     logic signed [W_N_W-1:0]  act9;
-    logic signed [PROD_W-1:0] prod;
+    (* multstyle = "dsp" *) logic signed [PROD_W-1:0] prod;
 
     assign w_n  = {w_align[WEIGHT_W-1], w_align};   // sign-extend; + noise_q in week 5
     assign act9 = {1'b0, act_bcast};                // zero-extend to signed-positive
