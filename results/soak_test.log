@@ -1,0 +1,17 @@
+[2026-11-29 00:18:10] [INFO] =======================================================
+[2026-11-29 00:18:10] [INFO]   FeCIM Soak & Robustness Verification Runner
+[2026-11-29 00:18:10] [INFO]   Target Port: loopback | Baud: 921600
+[2026-11-29 00:18:10] [INFO]   Target Duration: 5 seconds
+[2026-11-29 00:18:10] [INFO] =======================================================
+[2026-11-29 00:18:10] [INFO] Running in Loopback mode (self-checking software harness)
+[2026-11-29 00:18:10] [INFO] Starting soak loop...
+[2026-11-29 00:18:10] [INFO] Initial IDENTIFY: magic=0xc1fe build_id=0x2a framing=0 crc=0 timeouts=0
+[2026-11-29 00:18:15] [INFO] =======================================================
+[2026-11-29 00:18:15] [INFO]   Soak Test Completed
+[2026-11-29 00:18:15] [INFO]   Duration: 5.00 seconds (3061 iterations)
+[2026-11-29 00:18:15] [INFO]   Total Commands Dispatched: 4954
+[2026-11-29 00:18:15] [INFO]   Successful Commands:       1647
+[2026-11-29 00:18:15] [INFO]   Expected Error Responses:  2838
+[2026-11-29 00:18:15] [INFO]   Unexpected Errors / Drops: 0
+[2026-11-29 00:18:15] [INFO]   Result: PASS (zero hangs, all commands resolved cleanly)
+[2026-11-29 00:18:15] [INFO] =======================================================
