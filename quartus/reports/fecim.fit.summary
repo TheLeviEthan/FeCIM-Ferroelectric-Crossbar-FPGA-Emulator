@@ -1,12 +1,12 @@
-Fitter Status : Successful - Sat Nov 28 23:29:53 2026
+Fitter Status : Successful - Sun Nov 29 00:48:02 2026
 Quartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
 Revision Name : fecim
 Top-level Entity Name : fecim_top
 Family : MAX 10
 Device : 10M50DAF484C7G
 Timing Models : Final
-Total logic elements : 4,989 / 49,760 ( 10 % )
-    Total combinational functions : 3,838 / 49,760 ( 8 % )
+Total logic elements : 4,990 / 49,760 ( 10 % )
+    Total combinational functions : 3,839 / 49,760 ( 8 % )
     Dedicated logic registers : 3,110 / 49,760 ( 6 % )
 Total registers : 3110
 Total pins : 73 / 360 ( 20 % )

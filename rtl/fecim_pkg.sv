@@ -133,7 +133,7 @@ package fecim_pkg;
     //-------------------------------------------------------------------------
     parameter logic [15:0] MAGIC     = 16'hFEC1;
     parameter logic [7:0]  PROTO_VER = 8'h02;           // rev 2
-    parameter logic [7:0]  BUILD_ID  = 8'h01;           // bump every release
+    parameter logic [7:0]  BUILD_ID  = 8'h02;           // bump every release
 
     //-------------------------------------------------------------------------
     // Protocol enums
