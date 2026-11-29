@@ -1,4 +1,4 @@
-﻿# quartus/
+# quartus/
 
 Quartus projects, constraints, fitter reports, and bitstream releases for the DE10-Lite
 (MAX 10 `10M50DAF484C7G`).
