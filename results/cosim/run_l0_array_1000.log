@@ -1,0 +1,1 @@
+PASS: L0 full-array co-sim, seed 1, 128x128: 1002 computes (1000 random), 16814567 cycles, 76515726 checks, rtl == model_exact == model_ideal, 17.6 s

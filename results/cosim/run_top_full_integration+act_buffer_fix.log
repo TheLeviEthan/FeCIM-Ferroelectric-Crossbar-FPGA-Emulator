@@ -1,0 +1,389 @@
+ok    protocol: identify at reset baud, switch baud, register defaults             16 frames
+ok    protocol: error paths                                                        22 frames
+ok    protocol: register filters and CTRL strobes                                  37 frames
+ok    L0 clean 128x128                                                             86 frames
+ok    corner argmax: five columns tied from column 0, 16x16                        31 frames
+ok    corner argmax: exactly two columns tied (3, 9), 16x16                        31 frames
+ok    corner argmax: all weights zero, 16x16                                       31 frames
+ok    corner one-hot activation rows 0 and 127, 128x8                              25 frames
+FAIL  L1 quant N=2 32x32                                                           54 frames
+        first of 4 mismatching frames: frame 324 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xC4, model 0x75; column 0: rtl -104508, model -108427
+FAIL  L1 quant N=3 32x32                                                           54 frames
+        first of 4 mismatching frames: frame 378 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x9A, model 0x0E; column 0: rtl 155546, model 222990
+FAIL  L1 quant N=5 32x32                                                           54 frames
+        first of 4 mismatching frames: frame 432 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x41, model 0x48; column 0: rtl -109503, model -113848
+FAIL  L1 quant N=8 32x32                                                           54 frames
+        first of 4 mismatching frames: frame 486 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x96, model 0xC4; column 0: rtl 102550, model 107460
+FAIL  L1 quant N=255 32x32                                                         54 frames
+        first of 4 mismatching frames: frame 540 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xF7, model 0x22; column 0: rtl -521, model -4574
+ok    L1 d2d sigma=0 32x32                                                         54 frames
+FAIL  L1 d2d sigma=8 32x32                                                         54 frames
+        first of 4 mismatching frames: frame 648 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xA3, model 0x58; column 0: rtl -37469, model -38824
+FAIL  L1 d2d sigma=32 32x32                                                        54 frames
+        first of 4 mismatching frames: frame 702 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x10, model 0x62; column 0: rtl 22288, model 22370
+FAIL  L1 d2d sigma=255 32x32                                                       54 frames
+        first of 4 mismatching frames: frame 756 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x7B, model 0x90; column 0: rtl 46971, model 25488
+FAIL  L1 read sigma=12 32x32                                                       54 frames
+        first of 4 mismatching frames: frame 810 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x55, model 0x7D; column 0: rtl 74837, model 67197
+FAIL  L1 read sigma=64 32x32                                                       54 frames
+        first of 4 mismatching frames: frame 864 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x19, model 0x5B; column 0: rtl 35353, model 14171
+FAIL  L1 read sigma=255 32x32                                                      54 frames
+        first of 4 mismatching frames: frame 918 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x61, model 0xE6; column 0: rtl -27807, model 7654
+ok    L1 stuck 0% mode=0 32x32                                                     54 frames
+ok    L1 stuck 0% mode=1 32x32                                                     54 frames
+FAIL  L1 stuck 1% mode=0 32x32                                                     54 frames
+        first of 2 mismatching frames: frame 1080 (READ_RESULT, case frame 45): byte 5 (column 0 byte 1): rtl 0xE1, model 0xF5; column 0: rtl 57635, model 62755
+FAIL  L1 stuck 1% mode=1 32x32                                                     54 frames
+        first of 4 mismatching frames: frame 1134 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x10, model 0xD0; column 0: rtl -43248, model -34608
+FAIL  L1 stuck 10% mode=0 32x32                                                    54 frames
+        first of 4 mismatching frames: frame 1188 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x5A, model 0x2F; column 0: rtl -62630, model -36305
+FAIL  L1 stuck 10% mode=1 32x32                                                    54 frames
+        first of 4 mismatching frames: frame 1242 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xEF, model 0x0F; column 0: rtl -44049, model -38641
+FAIL  L1 adc bits=4 32x32                                                          54 frames
+        first of 4 mismatching frames: frame 1296 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xC2, model 0x00; column 0: rtl -29502, model 0
+FAIL  L1 adc bits=8 32x32                                                          54 frames
+        first of 4 mismatching frames: frame 1350 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x34, model 0x00; column 0: rtl -8396, model 0
+FAIL  L1 adc bits=16 32x32                                                         54 frames
+        first of 4 mismatching frames: frame 1404 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x67, model 0x00; column 0: rtl 17767, model 17664
+ok    L1 adc bits=24 32x32                                                         54 frames
+FAIL  L1 ir ramp k=0.3 32x32                                                       55 frames
+        first of 4 mismatching frames: frame 1513 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x7B, model 0x33; column 0: rtl -9861, model -10189
+FAIL  L2 all-six #0 32x32 N=8 d2d=232 read=210 adc=23 stuck=0x0160e                49 frames
+        first of 2 mismatching frames: frame 1568 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x22, model 0x92; column 0: rtl 8482, model -3182
+FAIL  L2 all-six #1 8x8 N=8 d2d=206 read=24 adc=10 stuck=0x100da                   25 frames
+        first of 2 mismatching frames: frame 1593 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x82, model 0x00; column 0: rtl -18046, model 16384
+FAIL  L2 all-six #2 8x8 N=2 d2d=2 read=118 adc=12 stuck=0x1134a                    25 frames
+        first of 2 mismatching frames: frame 1618 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x0C, model 0x00; column 0: rtl 18956, model 28672
+FAIL  L2 all-six #3 8x8 N=3 d2d=120 read=252 adc=4 stuck=0x1153e                   25 frames
+        first of 2 mismatching frames: frame 1643 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xC4, model 0x00; column 0: rtl 5828, model 0
+FAIL  L2 all-six #4 32x32 N=4 d2d=119 read=180 adc=21 stuck=0x102b4                49 frames
+        first of 2 mismatching frames: frame 1692 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xF0, model 0xA8; column 0: rtl 25840, model 63656
+FAIL  L2 all-six #5 32x32 N=2 d2d=144 read=94 adc=12 stuck=0x004f0                 49 frames
+        first of 2 mismatching frames: frame 1741 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x1A, model 0x00; column 0: rtl -68838, model -24576
+FAIL  L2 all-six #6 8x8 N=2 d2d=146 read=6 adc=17 stuck=0x0037f                    25 frames
+        first of 2 mismatching frames: frame 1766 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xCE, model 0x80; column 0: rtl -37682, model -49536
+FAIL  L2 all-six #7 8x8 N=2 d2d=168 read=3 adc=13 stuck=0x0036d                    25 frames
+        first of 2 mismatching frames: frame 1791 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xA5, model 0x00; column 0: rtl 19877, model 14336
+FAIL  L2 all-six #8 32x32 N=8 d2d=48 read=157 adc=12 stuck=0x017b8                 49 frames
+        first of 2 mismatching frames: frame 1840 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x1D, model 0x00; column 0: rtl 67869, model 90112
+FAIL  L2 all-six #9 32x32 N=255 d2d=241 read=164 adc=16 stuck=0x10bd5              49 frames
+        first of 2 mismatching frames: frame 1889 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x70, model 0x00; column 0: rtl -52880, model 9984
+FAIL  L2 all-six #10 8x8 N=8 d2d=189 read=45 adc=17 stuck=0x008ea                  25 frames
+        first of 2 mismatching frames: frame 1914 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xA8, model 0x00; column 0: rtl 20648, model 22272
+FAIL  L2 all-six #11 8x8 N=3 d2d=110 read=128 adc=7 stuck=0x10c75                  25 frames
+        first of 2 mismatching frames: frame 1939 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x25, model 0x00; column 0: rtl 24869, model 0
+FAIL  L2 all-six #12 32x32 N=255 d2d=57 read=121 adc=16 stuck=0x00836              49 frames
+        first of 2 mismatching frames: frame 1988 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xCC, model 0x00; column 0: rtl -50740, model -64256
+FAIL  L2 all-six #13 8x8 N=255 d2d=239 read=3 adc=15 stuck=0x0000a                 25 frames
+        first of 2 mismatching frames: frame 2013 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x49, model 0x00; column 0: rtl -30391, model -71168
+FAIL  L2 all-six #14 8x8 N=8 d2d=118 read=94 adc=9 stuck=0x00836                   25 frames
+        first of 2 mismatching frames: frame 2038 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x10, model 0x00; column 0: rtl -240, model 32768
+FAIL  L2 all-six #15 32x32 N=2 d2d=144 read=162 adc=6 stuck=0x006df                49 frames
+        first of 2 mismatching frames: frame 2087 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xB1, model 0x00; column 0: rtl -58703, model 0
+FAIL  L2 all-six #16 48x48 N=16 d2d=32 read=91 adc=8 stuck=0x1142d                 65 frames
+        first of 2 mismatching frames: frame 2152 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x05, model 0x00; column 0: rtl 67333, model 65536
+FAIL  L2 all-six #17 8x8 N=2 d2d=6 read=123 adc=17 stuck=0x0078c                   25 frames
+        first of 2 mismatching frames: frame 2177 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xDE, model 0x00; column 0: rtl -53794, model -80384
+FAIL  L2 all-six #18 32x32 N=255 d2d=84 read=207 adc=5 stuck=0x1043e               49 frames
+        first of 2 mismatching frames: frame 2226 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x75, model 0x00; column 0: rtl 373, model 0
+FAIL  L2 all-six #19 48x48 N=8 d2d=248 read=194 adc=5 stuck=0x00529                65 frames
+        first of 2 mismatching frames: frame 2291 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x1D, model 0x00; column 0: rtl 83485, model 0
+FAIL  L2 all-six #20 32x32 N=255 d2d=210 read=84 adc=19 stuck=0x00c2a              49 frames
+        first of 2 mismatching frames: frame 2340 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x67, model 0x60; column 0: rtl -79769, model -17056
+FAIL  L2 all-six #21 8x8 N=2 d2d=223 read=70 adc=18 stuck=0x010f8                  25 frames
+        first of 2 mismatching frames: frame 2365 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x02, model 0x40; column 0: rtl -22782, model -6080
+FAIL  L2 all-six #22 32x32 N=4 d2d=187 read=165 adc=19 stuck=0x117e6               49 frames
+        first of 2 mismatching frames: frame 2414 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xA3, model 0x60; column 0: rtl -9053, model 9824
+FAIL  L2 all-six #23 32x32 N=16 d2d=37 read=186 adc=8 stuck=0x004be                49 frames
+        first of 2 mismatching frames: frame 2463 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xF1, model 0x00; column 0: rtl -92943, model -65536
+FAIL  L2 all-six #24 32x32 N=5 d2d=202 read=121 adc=6 stuck=0x00620                49 frames
+        first of 2 mismatching frames: frame 2512 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xAC, model 0x00; column 0: rtl 77996, model 0
+FAIL  L2 all-six #25 32x32 N=5 d2d=167 read=34 adc=8 stuck=0x00dfb                 49 frames
+        first of 2 mismatching frames: frame 2561 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x5C, model 0x00; column 0: rtl -64420, model -65536
+FAIL  L2 all-six #26 8x8 N=8 d2d=34 read=135 adc=15 stuck=0x10cb4                  25 frames
+        first of 2 mismatching frames: frame 2586 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xC5, model 0x00; column 0: rtl 453, model -10240
+FAIL  L2 all-six #27 8x8 N=8 d2d=111 read=51 adc=16 stuck=0x015ac                  25 frames
+        first of 2 mismatching frames: frame 2611 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x46, model 0x00; column 0: rtl 12614, model 6912
+FAIL  L2 all-six #28 8x8 N=4 d2d=227 read=218 adc=8 stuck=0x108c6                  25 frames
+        first of 2 mismatching frames: frame 2636 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x0E, model 0x00; column 0: rtl 23822, model 65536
+FAIL  L2 all-six #29 8x8 N=8 d2d=113 read=124 adc=15 stuck=0x008a9                 25 frames
+        first of 2 mismatching frames: frame 2661 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x6A, model 0x00; column 0: rtl -2454, model -17408
+FAIL  L2 all-six #30 32x32 N=255 d2d=9 read=127 adc=24 stuck=0x0105f               49 frames
+        first of 2 mismatching frames: frame 2710 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xDE, model 0xD6; column 0: rtl -85794, model -30250
+FAIL  L2 all-six #31 48x48 N=4 d2d=31 read=220 adc=22 stuck=0x006f1                65 frames
+        first of 2 mismatching frames: frame 2775 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x15, model 0x98; column 0: rtl 23829, model 1432
+FAIL  L2 all-six #32 32x32 N=8 d2d=219 read=92 adc=4 stuck=0x117a3                 49 frames
+        first of 2 mismatching frames: frame 2824 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xE6, model 0x00; column 0: rtl -7450, model 0
+FAIL  L2 all-six #33 32x32 N=2 d2d=225 read=87 adc=12 stuck=0x10681                49 frames
+        first of 2 mismatching frames: frame 2873 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x96, model 0x00; column 0: rtl -30826, model -49152
+FAIL  L2 all-six #34 32x32 N=2 d2d=60 read=87 adc=19 stuck=0x10f3f                 49 frames
+        first of 2 mismatching frames: frame 2922 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x08, model 0x80; column 0: rtl -118008, model -131968
+FAIL  L2 all-six #35 8x8 N=5 d2d=184 read=30 adc=4 stuck=0x00123                   25 frames
+        first of 2 mismatching frames: frame 2947 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x94, model 0x00; column 0: rtl 30356, model 0
+FAIL  L2 all-six #36 8x8 N=255 d2d=37 read=19 adc=6 stuck=0x01190                  25 frames
+        first of 2 mismatching frames: frame 2972 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xA7, model 0x00; column 0: rtl 8359, model 0
+FAIL  L2 all-six #37 32x32 N=4 d2d=167 read=210 adc=24 stuck=0x001d6               49 frames
+        first of 2 mismatching frames: frame 3021 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xDD, model 0xE6; column 0: rtl 72925, model 35558
+FAIL  L2 all-six #38 48x48 N=4 d2d=52 read=160 adc=21 stuck=0x10748                65 frames
+        first of 2 mismatching frames: frame 3086 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0xAD, model 0xC0; column 0: rtl -40531, model -42304
+FAIL  L2 all-six #39 8x8 N=2 d2d=114 read=108 adc=16 stuck=0x11050                 25 frames
+        first of 2 mismatching frames: frame 3111 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x5C, model 0x00; column 0: rtl 29788, model -4352
+FAIL  L2 all-six #40 32x32 N=8 d2d=78 read=147 adc=19 stuck=0x016db                49 frames
+        first of 2 mismatching frames: frame 3160 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x72, model 0x60; column 0: rtl -9870, model 48992
+FAIL  L2 all-six #41 32x32 N=16 d2d=131 read=246 adc=14 stuck=0x017db              49 frames
+        first of 2 mismatching frames: frame 3209 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xF5, model 0x00; column 0: rtl 71413, model 95232
+FAIL  L2 all-six #42 32x32 N=3 d2d=167 read=152 adc=22 stuck=0x1163b               49 frames
+        first of 2 mismatching frames: frame 3258 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xA3, model 0xF0; column 0: rtl 17315, model 30704
+FAIL  L2 all-six #43 32x32 N=2 d2d=100 read=7 adc=17 stuck=0x10ba2                 49 frames
+        first of 2 mismatching frames: frame 3307 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x08, model 0x80; column 0: rtl 14600, model 2176
+FAIL  L2 all-six #44 8x8 N=8 d2d=93 read=157 adc=19 stuck=0x005cf                  25 frames
+        first of 2 mismatching frames: frame 3332 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x3D, model 0xE0; column 0: rtl -5315, model -12064
+FAIL  L2 all-six #45 32x32 N=3 d2d=216 read=115 adc=18 stuck=0x0140a               49 frames
+        first of 2 mismatching frames: frame 3381 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x6D, model 0x00; column 0: rtl -33171, model -51200
+FAIL  L2 all-six #46 8x8 N=16 d2d=37 read=12 adc=21 stuck=0x017e4                  25 frames
+        first of 2 mismatching frames: frame 3406 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x35, model 0x28; column 0: rtl -36555, model -33752
+FAIL  L2 all-six #47 32x32 N=255 d2d=174 read=44 adc=18 stuck=0x0081f              49 frames
+        first of 2 mismatching frames: frame 3455 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xA1, model 0x00; column 0: rtl 101025, model 10240
+FAIL  L2 all-six #48 32x32 N=4 d2d=14 read=23 adc=12 stuck=0x01766                 49 frames
+        first of 2 mismatching frames: frame 3504 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xAB, model 0x00; column 0: rtl 117675, model 94208
+FAIL  L2 all-six #49 8x8 N=2 d2d=91 read=72 adc=10 stuck=0x0062e                   25 frames
+        first of 2 mismatching frames: frame 3529 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xCF, model 0x00; column 0: rtl -45617, model -32768
+FAIL  L2 all-six #50 8x8 N=8 d2d=24 read=216 adc=20 stuck=0x006ca                  25 frames
+        first of 2 mismatching frames: frame 3554 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x1E, model 0x50; column 0: rtl 36382, model 45136
+FAIL  L2 all-six #51 32x32 N=8 d2d=42 read=52 adc=14 stuck=0x00da5                 49 frames
+        first of 2 mismatching frames: frame 3603 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x36, model 0x00; column 0: rtl -57802, model -38912
+FAIL  L2 all-six #52 8x8 N=3 d2d=124 read=248 adc=10 stuck=0x010ec                 25 frames
+        first of 2 mismatching frames: frame 3628 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x14, model 0x00; column 0: rtl -20460, model -16384
+FAIL  L2 all-six #53 8x8 N=4 d2d=162 read=25 adc=4 stuck=0x004b7                   25 frames
+        first of 2 mismatching frames: frame 3653 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x2B, model 0x00; column 0: rtl -20181, model 0
+FAIL  L2 all-six #54 32x32 N=8 d2d=30 read=6 adc=4 stuck=0x11666                   49 frames
+        first of 2 mismatching frames: frame 3702 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xE7, model 0x00; column 0: rtl 56039, model 0
+FAIL  L2 all-six #55 8x8 N=255 d2d=99 read=253 adc=17 stuck=0x10e05                25 frames
+        first of 2 mismatching frames: frame 3727 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x4C, model 0x00; column 0: rtl 16204, model 16896
+FAIL  L2 all-six #56 32x32 N=255 d2d=62 read=164 adc=16 stuck=0x00e83              49 frames
+        first of 2 mismatching frames: frame 3776 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x7C, model 0x00; column 0: rtl -81796, model -93440
+FAIL  L2 all-six #57 48x48 N=4 d2d=29 read=110 adc=10 stuck=0x104ad                65 frames
+        first of 2 mismatching frames: frame 3841 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0xB4, model 0x00; column 0: rtl 32180, model 32768
+FAIL  L2 all-six #58 32x32 N=16 d2d=121 read=67 adc=15 stuck=0x10fd5               49 frames
+        first of 2 mismatching frames: frame 3890 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x3A, model 0x00; column 0: rtl 136250, model 76800
+FAIL  L2 all-six #59 48x48 N=4 d2d=165 read=63 adc=23 stuck=0x110d5                65 frames
+        first of 2 mismatching frames: frame 3955 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0xB8, model 0xD6; column 0: rtl 43192, model 19926
+FAIL  L2 all-six #60 8x8 N=255 d2d=248 read=3 adc=16 stuck=0x0032e                 25 frames
+        first of 2 mismatching frames: frame 3980 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x35, model 0x00; column 0: rtl -20683, model -36352
+FAIL  L2 all-six #61 8x8 N=8 d2d=237 read=15 adc=11 stuck=0x004e1                  25 frames
+        first of 2 mismatching frames: frame 4005 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x1E, model 0x00; column 0: rtl 42270, model 8192
+FAIL  L2 all-six #62 8x8 N=4 d2d=2 read=203 adc=5 stuck=0x1006e                    25 frames
+        first of 2 mismatching frames: frame 4030 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x59, model 0x00; column 0: rtl -46759, model 0
+FAIL  L2 all-six #63 8x8 N=4 d2d=178 read=216 adc=15 stuck=0x114b2                 25 frames
+        first of 2 mismatching frames: frame 4055 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xDE, model 0x00; column 0: rtl 26590, model 11776
+FAIL  L2 all-six #64 48x48 N=5 d2d=214 read=130 adc=19 stuck=0x11140               65 frames
+        first of 2 mismatching frames: frame 4120 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x74, model 0x80; column 0: rtl 103028, model 24704
+FAIL  L2 all-six #65 32x32 N=255 d2d=152 read=108 adc=4 stuck=0x00a02              49 frames
+        first of 2 mismatching frames: frame 4169 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xA2, model 0x00; column 0: rtl 147362, model 0
+FAIL  L2 all-six #66 32x32 N=2 d2d=178 read=171 adc=16 stuck=0x11610               49 frames
+        first of 2 mismatching frames: frame 4218 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x6D, model 0x00; column 0: rtl 30061, model 4096
+FAIL  L2 all-six #67 32x32 N=8 d2d=93 read=37 adc=20 stuck=0x01030                 49 frames
+        first of 2 mismatching frames: frame 4267 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x58, model 0x20; column 0: rtl 41304, model 11808
+FAIL  L2 all-six #68 8x8 N=2 d2d=189 read=123 adc=8 stuck=0x00f5a                  25 frames
+        first of 2 mismatching frames: frame 4292 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x3F, model 0x00; column 0: rtl 7743, model -65536
+FAIL  L2 all-six #69 32x32 N=3 d2d=233 read=141 adc=18 stuck=0x00bb7               49 frames
+        first of 2 mismatching frames: frame 4341 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x7F, model 0x00; column 0: rtl 36479, model 39168
+FAIL  L2 all-six #70 8x8 N=2 d2d=186 read=25 adc=11 stuck=0x00fcd                  25 frames
+        first of 2 mismatching frames: frame 4366 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xBE, model 0x00; column 0: rtl 43198, model 24576
+FAIL  L2 all-six #71 8x8 N=2 d2d=78 read=74 adc=12 stuck=0x10da6                   25 frames
+        first of 2 mismatching frames: frame 4391 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xA4, model 0x00; column 0: rtl 69796, model 57344
+FAIL  L2 all-six #72 8x8 N=8 d2d=245 read=57 adc=24 stuck=0x00ed8                  25 frames
+        first of 2 mismatching frames: frame 4416 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xE0, model 0xA7; column 0: rtl 4320, model -33625
+FAIL  L2 all-six #73 8x8 N=3 d2d=76 read=151 adc=8 stuck=0x10a7a                   25 frames
+        first of 2 mismatching frames: frame 4441 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x64, model 0x00; column 0: rtl 85860, model 65536
+FAIL  L2 all-six #74 32x32 N=5 d2d=216 read=54 adc=7 stuck=0x00c8e                 49 frames
+        first of 2 mismatching frames: frame 4490 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x95, model 0x00; column 0: rtl 68245, model 0
+FAIL  L2 all-six #75 8x8 N=3 d2d=104 read=192 adc=6 stuck=0x117be                  25 frames
+        first of 2 mismatching frames: frame 4515 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x64, model 0x00; column 0: rtl -42396, model 0
+FAIL  L2 all-six #76 8x8 N=2 d2d=217 read=9 adc=17 stuck=0x11099                   25 frames
+        first of 2 mismatching frames: frame 4540 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xC3, model 0x80; column 0: rtl -44349, model -4224
+FAIL  L2 all-six #77 8x8 N=16 d2d=70 read=29 adc=23 stuck=0x114cf                  25 frames
+        first of 2 mismatching frames: frame 4565 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x24, model 0x20; column 0: rtl 37668, model 39968
+FAIL  L2 all-six #78 48x48 N=8 d2d=11 read=38 adc=18 stuck=0x10a87                 65 frames
+        first of 2 mismatching frames: frame 4630 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x84, model 0x80; column 0: rtl -82556, model 24704
+FAIL  L2 all-six #79 8x8 N=5 d2d=212 read=137 adc=22 stuck=0x000ac                 25 frames
+        first of 2 mismatching frames: frame 4655 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x11, model 0x38; column 0: rtl -23791, model 5688
+FAIL  L2 all-six #80 8x8 N=8 d2d=7 read=178 adc=7 stuck=0x00fe8                    25 frames
+        first of 2 mismatching frames: frame 4680 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x4F, model 0x00; column 0: rtl 10063, model 0
+FAIL  L2 all-six #81 32x32 N=255 d2d=227 read=117 adc=11 stuck=0x0151a             49 frames
+        first of 2 mismatching frames: frame 4729 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xBE, model 0x00; column 0: rtl -6978, model -81920
+FAIL  L2 all-six #82 32x32 N=8 d2d=246 read=178 adc=7 stuck=0x01037                49 frames
+        first of 2 mismatching frames: frame 4778 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x85, model 0x00; column 0: rtl 49029, model 0
+FAIL  L2 all-six #83 48x48 N=4 d2d=148 read=144 adc=4 stuck=0x1068f                65 frames
+        first of 2 mismatching frames: frame 4843 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0xE9, model 0x00; column 0: rtl -22039, model 0
+FAIL  L2 all-six #84 32x32 N=2 d2d=233 read=49 adc=5 stuck=0x00a2a                 49 frames
+        first of 2 mismatching frames: frame 4892 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xC2, model 0x00; column 0: rtl -94782, model 0
+FAIL  L2 all-six #85 32x32 N=2 d2d=238 read=42 adc=17 stuck=0x10cf0                49 frames
+        first of 2 mismatching frames: frame 4941 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xFB, model 0x80; column 0: rtl -34565, model 68736
+FAIL  L2 all-six #86 32x32 N=2 d2d=73 read=11 adc=13 stuck=0x10657                 49 frames
+        first of 2 mismatching frames: frame 4990 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x05, model 0x00; column 0: rtl 7685, model -12288
+FAIL  L2 all-six #87 8x8 N=4 d2d=17 read=18 adc=21 stuck=0x109bf                   25 frames
+        first of 2 mismatching frames: frame 5015 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xDF, model 0x20; column 0: rtl -5409, model 800
+FAIL  L2 all-six #88 8x8 N=16 d2d=56 read=145 adc=11 stuck=0x10617                 25 frames
+        first of 2 mismatching frames: frame 5040 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x7C, model 0x00; column 0: rtl -45700, model -40960
+FAIL  L2 all-six #89 8x8 N=5 d2d=119 read=132 adc=17 stuck=0x000c1                 25 frames
+        first of 2 mismatching frames: frame 5065 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0xE0, model 0x00; column 0: rtl -46624, model -38912
+FAIL  L2 all-six #90 8x8 N=8 d2d=156 read=113 adc=18 stuck=0x10b0b                 25 frames
+        first of 2 mismatching frames: frame 5090 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x8E, model 0xC0; column 0: rtl -26738, model -10048
+FAIL  L2 all-six #91 32x32 N=16 d2d=21 read=96 adc=16 stuck=0x0197a                49 frames
+        first of 2 mismatching frames: frame 5139 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x4F, model 0x00; column 0: rtl 31055, model 26112
+FAIL  L2 all-six #92 32x32 N=255 d2d=217 read=19 adc=19 stuck=0x1177f              49 frames
+        first of 2 mismatching frames: frame 5188 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xF2, model 0x20; column 0: rtl -89870, model -44768
+FAIL  L2 all-six #93 48x48 N=255 d2d=63 read=222 adc=12 stuck=0x0132f              65 frames
+        first of 2 mismatching frames: frame 5253 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x33, model 0x00; column 0: rtl 1843, model -40960
+FAIL  L2 all-six #94 32x32 N=16 d2d=211 read=34 adc=11 stuck=0x0013c               49 frames
+        first of 2 mismatching frames: frame 5302 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xE4, model 0x00; column 0: rtl 31972, model 0
+FAIL  L2 all-six #95 8x8 N=5 d2d=103 read=106 adc=23 stuck=0x10da3                 25 frames
+        first of 2 mismatching frames: frame 5327 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x84, model 0x74; column 0: rtl 5252, model 13428
+FAIL  L2 all-six #96 32x32 N=255 d2d=185 read=36 adc=9 stuck=0x01589               49 frames
+        first of 2 mismatching frames: frame 5376 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x2A, model 0x00; column 0: rtl -10198, model -98304
+FAIL  L2 all-six #97 32x32 N=3 d2d=95 read=117 adc=19 stuck=0x00809                49 frames
+        first of 2 mismatching frames: frame 5425 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xDB, model 0xE0; column 0: rtl 60123, model 19424
+FAIL  L2 all-six #98 8x8 N=8 d2d=197 read=45 adc=20 stuck=0x00c93                  25 frames
+        first of 2 mismatching frames: frame 5450 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x0B, model 0xE0; column 0: rtl -3573, model 18912
+FAIL  L2 all-six #99 32x32 N=16 d2d=236 read=53 adc=11 stuck=0x107db               49 frames
+        first of 2 mismatching frames: frame 5499 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x29, model 0x00; column 0: rtl 553, model 0
+ok    size clean 8x8                                                               24 frames
+ok    size clean 32x32                                                             48 frames
+ok    size clean 48x48                                                             64 frames
+ok    size clean 128x128                                                           80 frames
+FAIL  size all-six 8x8                                                             25 frames
+        first of 2 mismatching frames: frame 5740 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x2F, model 0x00; column 0: rtl 45359, model 0
+FAIL  size all-six 32x32                                                           49 frames
+        first of 2 mismatching frames: frame 5789 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x03, model 0x38; column 0: rtl -52733, model -31688
+FAIL  size all-six 48x48                                                           65 frames
+        first of 2 mismatching frames: frame 5854 (READ_RESULT, case frame 62): byte 4 (column 0 byte 0): rtl 0x12, model 0x00; column 0: rtl -48366, model -229376
+FAIL  size all-six 128x128                                                         81 frames
+        first of 2 mismatching frames: frame 5935 (READ_RESULT, case frame 78): byte 4 (column 0 byte 0): rtl 0x64, model 0x00; column 0: rtl -131228, model 0
+
+failed cases:
+  L1 quant N=2 32x32
+  L1 quant N=3 32x32
+  L1 quant N=5 32x32
+  L1 quant N=8 32x32
+  L1 quant N=255 32x32
+  L1 d2d sigma=8 32x32
+  L1 d2d sigma=32 32x32
+  L1 d2d sigma=255 32x32
+  L1 read sigma=12 32x32
+  L1 read sigma=64 32x32
+  L1 read sigma=255 32x32
+  L1 stuck 1% mode=0 32x32
+  L1 stuck 1% mode=1 32x32
+  L1 stuck 10% mode=0 32x32
+  L1 stuck 10% mode=1 32x32
+  L1 adc bits=4 32x32
+  L1 adc bits=8 32x32
+  L1 adc bits=16 32x32
+  L1 ir ramp k=0.3 32x32
+  L2 all-six #0 32x32 N=8 d2d=232 read=210 adc=23 stuck=0x0160e
+  L2 all-six #1 8x8 N=8 d2d=206 read=24 adc=10 stuck=0x100da
+  L2 all-six #2 8x8 N=2 d2d=2 read=118 adc=12 stuck=0x1134a
+  L2 all-six #3 8x8 N=3 d2d=120 read=252 adc=4 stuck=0x1153e
+  L2 all-six #4 32x32 N=4 d2d=119 read=180 adc=21 stuck=0x102b4
+  L2 all-six #5 32x32 N=2 d2d=144 read=94 adc=12 stuck=0x004f0
+  L2 all-six #6 8x8 N=2 d2d=146 read=6 adc=17 stuck=0x0037f
+  L2 all-six #7 8x8 N=2 d2d=168 read=3 adc=13 stuck=0x0036d
+  L2 all-six #8 32x32 N=8 d2d=48 read=157 adc=12 stuck=0x017b8
+  L2 all-six #9 32x32 N=255 d2d=241 read=164 adc=16 stuck=0x10bd5
+  L2 all-six #10 8x8 N=8 d2d=189 read=45 adc=17 stuck=0x008ea
+  L2 all-six #11 8x8 N=3 d2d=110 read=128 adc=7 stuck=0x10c75
+  L2 all-six #12 32x32 N=255 d2d=57 read=121 adc=16 stuck=0x00836
+  L2 all-six #13 8x8 N=255 d2d=239 read=3 adc=15 stuck=0x0000a
+  L2 all-six #14 8x8 N=8 d2d=118 read=94 adc=9 stuck=0x00836
+  L2 all-six #15 32x32 N=2 d2d=144 read=162 adc=6 stuck=0x006df
+  L2 all-six #16 48x48 N=16 d2d=32 read=91 adc=8 stuck=0x1142d
+  L2 all-six #17 8x8 N=2 d2d=6 read=123 adc=17 stuck=0x0078c
+  L2 all-six #18 32x32 N=255 d2d=84 read=207 adc=5 stuck=0x1043e
+  L2 all-six #19 48x48 N=8 d2d=248 read=194 adc=5 stuck=0x00529
+  L2 all-six #20 32x32 N=255 d2d=210 read=84 adc=19 stuck=0x00c2a
+  L2 all-six #21 8x8 N=2 d2d=223 read=70 adc=18 stuck=0x010f8
+  L2 all-six #22 32x32 N=4 d2d=187 read=165 adc=19 stuck=0x117e6
+  L2 all-six #23 32x32 N=16 d2d=37 read=186 adc=8 stuck=0x004be
+  L2 all-six #24 32x32 N=5 d2d=202 read=121 adc=6 stuck=0x00620
+  L2 all-six #25 32x32 N=5 d2d=167 read=34 adc=8 stuck=0x00dfb
+  L2 all-six #26 8x8 N=8 d2d=34 read=135 adc=15 stuck=0x10cb4
+  L2 all-six #27 8x8 N=8 d2d=111 read=51 adc=16 stuck=0x015ac
+  L2 all-six #28 8x8 N=4 d2d=227 read=218 adc=8 stuck=0x108c6
+  L2 all-six #29 8x8 N=8 d2d=113 read=124 adc=15 stuck=0x008a9
+  L2 all-six #30 32x32 N=255 d2d=9 read=127 adc=24 stuck=0x0105f
+  L2 all-six #31 48x48 N=4 d2d=31 read=220 adc=22 stuck=0x006f1
+  L2 all-six #32 32x32 N=8 d2d=219 read=92 adc=4 stuck=0x117a3
+  L2 all-six #33 32x32 N=2 d2d=225 read=87 adc=12 stuck=0x10681
+  L2 all-six #34 32x32 N=2 d2d=60 read=87 adc=19 stuck=0x10f3f
+  L2 all-six #35 8x8 N=5 d2d=184 read=30 adc=4 stuck=0x00123
+  L2 all-six #36 8x8 N=255 d2d=37 read=19 adc=6 stuck=0x01190
+  L2 all-six #37 32x32 N=4 d2d=167 read=210 adc=24 stuck=0x001d6
+  L2 all-six #38 48x48 N=4 d2d=52 read=160 adc=21 stuck=0x10748
+  L2 all-six #39 8x8 N=2 d2d=114 read=108 adc=16 stuck=0x11050
+  L2 all-six #40 32x32 N=8 d2d=78 read=147 adc=19 stuck=0x016db
+  L2 all-six #41 32x32 N=16 d2d=131 read=246 adc=14 stuck=0x017db
+  L2 all-six #42 32x32 N=3 d2d=167 read=152 adc=22 stuck=0x1163b
+  L2 all-six #43 32x32 N=2 d2d=100 read=7 adc=17 stuck=0x10ba2
+  L2 all-six #44 8x8 N=8 d2d=93 read=157 adc=19 stuck=0x005cf
+  L2 all-six #45 32x32 N=3 d2d=216 read=115 adc=18 stuck=0x0140a
+  L2 all-six #46 8x8 N=16 d2d=37 read=12 adc=21 stuck=0x017e4
+  L2 all-six #47 32x32 N=255 d2d=174 read=44 adc=18 stuck=0x0081f
+  L2 all-six #48 32x32 N=4 d2d=14 read=23 adc=12 stuck=0x01766
+  L2 all-six #49 8x8 N=2 d2d=91 read=72 adc=10 stuck=0x0062e
+  L2 all-six #50 8x8 N=8 d2d=24 read=216 adc=20 stuck=0x006ca
+  L2 all-six #51 32x32 N=8 d2d=42 read=52 adc=14 stuck=0x00da5
+  L2 all-six #52 8x8 N=3 d2d=124 read=248 adc=10 stuck=0x010ec
+  L2 all-six #53 8x8 N=4 d2d=162 read=25 adc=4 stuck=0x004b7
+  L2 all-six #54 32x32 N=8 d2d=30 read=6 adc=4 stuck=0x11666
+  L2 all-six #55 8x8 N=255 d2d=99 read=253 adc=17 stuck=0x10e05
+  L2 all-six #56 32x32 N=255 d2d=62 read=164 adc=16 stuck=0x00e83
+  L2 all-six #57 48x48 N=4 d2d=29 read=110 adc=10 stuck=0x104ad
+  L2 all-six #58 32x32 N=16 d2d=121 read=67 adc=15 stuck=0x10fd5
+  L2 all-six #59 48x48 N=4 d2d=165 read=63 adc=23 stuck=0x110d5
+  L2 all-six #60 8x8 N=255 d2d=248 read=3 adc=16 stuck=0x0032e
+  L2 all-six #61 8x8 N=8 d2d=237 read=15 adc=11 stuck=0x004e1
+  L2 all-six #62 8x8 N=4 d2d=2 read=203 adc=5 stuck=0x1006e
+  L2 all-six #63 8x8 N=4 d2d=178 read=216 adc=15 stuck=0x114b2
+  L2 all-six #64 48x48 N=5 d2d=214 read=130 adc=19 stuck=0x11140
+  L2 all-six #65 32x32 N=255 d2d=152 read=108 adc=4 stuck=0x00a02
+  L2 all-six #66 32x32 N=2 d2d=178 read=171 adc=16 stuck=0x11610
+  L2 all-six #67 32x32 N=8 d2d=93 read=37 adc=20 stuck=0x01030
+  L2 all-six #68 8x8 N=2 d2d=189 read=123 adc=8 stuck=0x00f5a
+  L2 all-six #69 32x32 N=3 d2d=233 read=141 adc=18 stuck=0x00bb7
+  L2 all-six #70 8x8 N=2 d2d=186 read=25 adc=11 stuck=0x00fcd
+  L2 all-six #71 8x8 N=2 d2d=78 read=74 adc=12 stuck=0x10da6
+  L2 all-six #72 8x8 N=8 d2d=245 read=57 adc=24 stuck=0x00ed8
+  L2 all-six #73 8x8 N=3 d2d=76 read=151 adc=8 stuck=0x10a7a
+  L2 all-six #74 32x32 N=5 d2d=216 read=54 adc=7 stuck=0x00c8e
+  L2 all-six #75 8x8 N=3 d2d=104 read=192 adc=6 stuck=0x117be
+  L2 all-six #76 8x8 N=2 d2d=217 read=9 adc=17 stuck=0x11099
+  L2 all-six #77 8x8 N=16 d2d=70 read=29 adc=23 stuck=0x114cf
+  L2 all-six #78 48x48 N=8 d2d=11 read=38 adc=18 stuck=0x10a87
+  L2 all-six #79 8x8 N=5 d2d=212 read=137 adc=22 stuck=0x000ac
+  L2 all-six #80 8x8 N=8 d2d=7 read=178 adc=7 stuck=0x00fe8
+  L2 all-six #81 32x32 N=255 d2d=227 read=117 adc=11 stuck=0x0151a
+  L2 all-six #82 32x32 N=8 d2d=246 read=178 adc=7 stuck=0x01037
+  L2 all-six #83 48x48 N=4 d2d=148 read=144 adc=4 stuck=0x1068f
+  L2 all-six #84 32x32 N=2 d2d=233 read=49 adc=5 stuck=0x00a2a
+  L2 all-six #85 32x32 N=2 d2d=238 read=42 adc=17 stuck=0x10cf0
+  L2 all-six #86 32x32 N=2 d2d=73 read=11 adc=13 stuck=0x10657
+  L2 all-six #87 8x8 N=4 d2d=17 read=18 adc=21 stuck=0x109bf
+  L2 all-six #88 8x8 N=16 d2d=56 read=145 adc=11 stuck=0x10617
+  L2 all-six #89 8x8 N=5 d2d=119 read=132 adc=17 stuck=0x000c1
+  L2 all-six #90 8x8 N=8 d2d=156 read=113 adc=18 stuck=0x10b0b
+  L2 all-six #91 32x32 N=16 d2d=21 read=96 adc=16 stuck=0x0197a
+  L2 all-six #92 32x32 N=255 d2d=217 read=19 adc=19 stuck=0x1177f
+  L2 all-six #93 48x48 N=255 d2d=63 read=222 adc=12 stuck=0x0132f
+  L2 all-six #94 32x32 N=16 d2d=211 read=34 adc=11 stuck=0x0013c
+  L2 all-six #95 8x8 N=5 d2d=103 read=106 adc=23 stuck=0x10da3
+  L2 all-six #96 32x32 N=255 d2d=185 read=36 adc=9 stuck=0x01589
+  L2 all-six #97 32x32 N=3 d2d=95 read=117 adc=19 stuck=0x00809
+  L2 all-six #98 8x8 N=8 d2d=197 read=45 adc=20 stuck=0x00c93
+  L2 all-six #99 32x32 N=16 d2d=236 read=53 adc=11 stuck=0x107db
+  size all-six 8x8
+  size all-six 32x32
+  size all-six 48x48
+  size all-six 128x128
+note: STATUS[15:8] result_seq masked in 137 reads (config_regs ties it to 0; model's last value 162)
+FAIL: full-top co-sim, 139 cases, 5938 frames, 123 failed, 85753253 cycles

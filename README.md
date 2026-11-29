@@ -80,10 +80,11 @@ As of the pre-alpha (early November 2026):
 | Golden vectors, write path | **Done.** 6,560 cases over 35 register configurations (quant, D2D, stuck-at, combinations), plus an exhaustive `cell_hash16` table; independent Python generator cross-checked against `model_exact`, regeneration checked in CI |
 | Golden vectors, read path | **Done.** Read noise (noise table, LFSR sequences, 21 `mac_lane` cases with noise), IR drop (exhaustive multiplier checksum, 7 `act_buffer` profiles), ADC (1,330 cases), and 17 whole computes mixing all six non-idealities up to the full 128×128 tile; independent Python generator cross-checked against `model_exact`, regeneration checked in CI |
 | Golden vectors, single `mac_lane` (clean datapath) | **Done.** 261 directed and random cases, cross-checked against `model_exact`, regeneration checked in CI |
-| Verilator co-simulation | **Full-array L0 gate passes.** `model/cosim/run_l0_array`: Verilated `mac_array` vs `ModelExact::step()`, all 64 lanes every cycle, plus RTL == `model_exact` == `model_ideal`; 1,000 random 128×128 matrices in 12 s, short run in CI. The harness plays `control_fsm` and `act_buffer`; with the real ones driving it (`fecim_top`) is next (C5) |
-| Device calibration | **In progress.** Parameter sets extracted: `dualport_fefet_mlc` (Chatterjee et al., IEEE TED 2022) and `gf28_hkmg` (Soliman et al., Nat. Commun. 2023) |
+| Verilator co-simulation | **L0 passes at array level; full-top harness built.** `model/cosim/run_l0_array`: Verilated `mac_array` vs `ModelExact::step()`, all 64 lanes every cycle, RTL == `model_exact` == `model_ideal`, 1,000 random 128×128 matrices. `model/cosim/run_top` (C5): all of `fecim_top` over a bit-accurate virtual UART, every reply byte against the model. On the merged branches the protocol passes; every multi-row compute fails until `act_buffer` gets its second register (B5); L1/L2 wait on the Lane B non-idealities. See [`docs/reports/verification-report.md`](docs/reports/verification-report.md) |
+| Device calibration | **Set A documented** (`device-model.md` §7.1): the traceable chain from Chatterjee et al. (IEEE TED 2022, TCAD) to `QUANT_LEVELS` 8, `QUANT_MULT` 9326, `D2D_SIGMA` 18, with swept ranges for what the paper doesn't report. **L3-validated** (`results/l3/`): D2D σ 77.8 mV against the paper's 78.75 mV. `gf28_hkmg` (Soliman et al., Nat. Commun. 2023) extracted, not yet documented |
 | Python host package | **In progress.** Packet codec (CRC-8, framing), response decoder, loopback transport, weight mapping and sweep scaffolding with tests; packaging (`pyproject.toml`) and backends not yet |
 | Quartus | Pin constraints and the DSP-packing experiment in repo; board build project script pending |
+| Verification evidence | Coverage matrix with linked evidence for every cell ([`docs/verification/coverage-matrix.md`](docs/verification/coverage-matrix.md)); logs and how they were produced in [`results/`](results/README.md) |
 
 **Next milestones**
 
@@ -105,7 +106,7 @@ As of the pre-alpha (early November 2026):
 │   ├── include/fecim/      params, primitives, write path, model_ideal, model_exact
 │   ├── src/  tests/
 │   ├── examples/           fecim_demo (pre-alpha model demo)
-│   └── cosim/              Verilator co-simulation harness (single-lane L0)
+│   └── cosim/              Verilator co-simulation: L0 (single lane, full array), full top (run_top)
 ├── tb/golden/              shared test fixtures, consumed by RTL, C++ and Python tests
 ├── sw/                     Python host package (Lane D)
 │   └── fecim/parameter_sets/   one YAML per published device source
@@ -147,16 +148,47 @@ tb/run_sims.sh                 # all self-checking testbenches
 tb/run_sims.sh tb_mac_lane     # or just one
 ```
 
-**L0 co-simulation** (Verilated `mac_array` and `mac_lane` against the C++ model):
+**Co-simulation** (Verilated RTL against the C++ model; details in [`model/cosim/README.md`](model/cosim/README.md)):
 
 ```bash
-make -C model/cosim                    # builds run_l0 and run_l0_array
+make -C model/cosim                    # builds run_l0, run_l0_array and run_top
 ./model/cosim/run_l0_array 1 1000      # full-array L0 gate: [seed] [n] [rows] [cols]
 ./model/cosim/run_l0                   # single lane: [seed] [n_random]
-make -C model/cosim clean && make -C model/cosim run_l0 LANE_ID=63   # another lane
+python3 model/cosim/gen_top_stimulus.py --suite full -o stim.bin
+./model/cosim/run_top stim.bin         # full top over a virtual UART: L0/L1/L2 + protocol
 ```
 
-CI runs all of the above on every push and pull request. Known gaps: the full-design lint step fails until `mac_array` matches `mac_lane`'s ports, the `mac_array`/`packet_parser`/`packet_tx` standalone lint steps are non-blocking until their `-Wall` fixes land, `tb_uart_edge` is left out of the CI sim list until it builds, and the Python test job is skipped (green, with a notice) until `sw/pyproject.toml` exists.
+**Hardware against the model (L4)** and **calibration statistics (L3)**. Both need the host
+package and the bit-exact reference behind the wire protocol
+(`cmake --build build --target fecim_wire_model`):
+
+```bash
+python sw/examples/check_hw_vs_model.py --port COM6         # board vs model_exact, bit for bit
+python sw/examples/check_hw_vs_model.py --backend rtl       # same check against the Verilated top
+python sw/examples/check_hw_vs_model.py --backend sim       # self-check; add --mismatch to see a failure
+python sw/examples/l3_validation.py                         # set A statistics -> results/l3/
+```
+
+The L4 script sends the same configuration, weights and inputs to both sides, through the
+same driver. It compares every result column, `READ_ARGMAX` and `CYCLE_CNT`. It prints a
+per-column table on any difference and logs to `results/l4/` with the commit and
+`BUILD_ID`.
+
+CI runs on every push and pull request:
+
+- lint of the full design and of each module on its own;
+- every testbench registered in `tb/run_sims.sh`;
+- the model tests and every golden-vector freshness check;
+- short L0 runs (array and single lane);
+- the full-top protocol suite;
+- the Python tests.
+
+All of it is blocking except two full-top steps (clean computes, short L1/L2). Those are
+non-blocking with a dated comment until the `act_buffer` fix and the Lane B non-idealities
+land.
+
+The full-top protocol step and the Python job need Zhiting's and Natalie's branches merged:
+`packet_parser`/`readout_ser` and `sw/pyproject.toml` respectively.
 
 ## Hardware setup
 

@@ -1,0 +1,44 @@
+ok    protocol: identify at reset baud, switch baud, register defaults             16 frames
+ok    protocol: error paths                                                        22 frames
+ok    protocol: register filters and CTRL strobes                                  37 frames
+FAIL  L0 clean 32x32                                                               54 frames
+        first of 4 mismatching frames: frame 120 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x8C, model 0xA5; column 0: rtl 15500, model -51803
+FAIL  L0 clean 128x48 (two passes)                                                 40 frames
+        first of 2 mismatching frames: frame 166 (READ_RESULT, case frame 37): byte 4 (column 0 byte 0): rtl 0xCF, model 0x2B; column 0: rtl 92623, model 44075
+FAIL  corner argmax: five columns tied from column 0, 16x16                        31 frames
+        first of 2 mismatching frames: frame 198 (READ_RESULT, case frame 29): byte 4 (column 0 byte 0): rtl 0xC4, model 0x76; column 0: rtl 130244, model 138358
+FAIL  corner argmax: exactly two columns tied (3, 9), 16x16                        31 frames
+        first of 2 mismatching frames: frame 229 (READ_RESULT, case frame 29): byte 4 (column 0 byte 0): rtl 0x81, model 0x87; column 0: rtl 47233, model 53383
+ok    corner argmax: all weights zero, 16x16                                       31 frames
+FAIL  L1 quant N=8 32x32                                                           54 frames
+        first of 4 mismatching frames: frame 307 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0x4A, model 0xB4; column 0: rtl 46922, model 106676
+FAIL  L1 read sigma=64 32x32                                                       54 frames
+        first of 4 mismatching frames: frame 361 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xA7, model 0xE1; column 0: rtl 12711, model -96031
+FAIL  L1 adc bits=8 32x32                                                          54 frames
+        first of 4 mismatching frames: frame 415 (READ_RESULT, case frame 45): byte 4 (column 0 byte 0): rtl 0xBA, model 0x00; column 0: rtl -74310, model -131072
+FAIL  L2 all-six #0 8x8 N=4 d2d=44 read=160 adc=15 stuck=0x10f2e                   25 frames
+        first of 2 mismatching frames: frame 446 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x6E, model 0x00; column 0: rtl -41106, model 35840
+FAIL  L2 all-six #1 32x32 N=5 d2d=34 read=200 adc=8 stuck=0x105a7                  49 frames
+        first of 2 mismatching frames: frame 495 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0xC2, model 0x00; column 0: rtl -43838, model 0
+FAIL  L2 all-six #2 32x32 N=4 d2d=82 read=148 adc=23 stuck=0x1132a                 49 frames
+        first of 2 mismatching frames: frame 544 (READ_RESULT, case frame 46): byte 4 (column 0 byte 0): rtl 0x02, model 0x06; column 0: rtl -41982, model 10246
+FAIL  L2 all-six #3 8x8 N=2 d2d=17 read=255 adc=15 stuck=0x011d4                   25 frames
+        first of 2 mismatching frames: frame 569 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x50, model 0x00; column 0: rtl 23888, model 34816
+FAIL  L2 all-six #4 8x8 N=3 d2d=233 read=213 adc=21 stuck=0x01243                  25 frames
+        first of 2 mismatching frames: frame 594 (READ_RESULT, case frame 22): byte 4 (column 0 byte 0): rtl 0x02, model 0x98; column 0: rtl 5634, model 2456
+
+failed cases:
+  L0 clean 32x32
+  L0 clean 128x48 (two passes)
+  corner argmax: five columns tied from column 0, 16x16
+  corner argmax: exactly two columns tied (3, 9), 16x16
+  L1 quant N=8 32x32
+  L1 read sigma=64 32x32
+  L1 adc bits=8 32x32
+  L2 all-six #0 8x8 N=4 d2d=44 read=160 adc=15 stuck=0x10f2e
+  L2 all-six #1 32x32 N=5 d2d=34 read=200 adc=8 stuck=0x105a7
+  L2 all-six #2 32x32 N=4 d2d=82 read=148 adc=23 stuck=0x1132a
+  L2 all-six #3 8x8 N=2 d2d=17 read=255 adc=15 stuck=0x011d4
+  L2 all-six #4 8x8 N=3 d2d=233 read=213 adc=21 stuck=0x01243
+note: STATUS[15:8] result_seq masked in 15 reads (config_regs ties it to 0; model's last value 18)
+FAIL: full-top co-sim, 16 cases, 597 frames, 12 failed, 7932977 cycles

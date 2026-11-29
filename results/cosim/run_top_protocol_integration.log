@@ -1,0 +1,5 @@
+ok    protocol: identify at reset baud, switch baud, register defaults             16 frames
+ok    protocol: error paths                                                        22 frames
+ok    protocol: register filters and CTRL strobes                                  37 frames
+note: STATUS[15:8] result_seq masked in 5 reads (config_regs ties it to 0; model's last value 1)
+PASS: full-top co-sim, 3 cases, 75 frames, 0 failed, 553059 cycles

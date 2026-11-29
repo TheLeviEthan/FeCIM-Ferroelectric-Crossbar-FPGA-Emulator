@@ -3,12 +3,143 @@
 Verilator co-simulation: steps the RTL and the C++ reference model together and
 requires them to agree exactly. Owned by Lane C.
 
-Two harnesses:
+Three harnesses:
 
 | Harness | DUT | Model side | Status |
 |---|---|---|---|
-| `run_l0_array` | `mac_array`: 64 lanes and the drain chain | `ModelExact::step()`, every cycle | **L0 gate, full array** |
+| `run_top` | **all of `fecim_top`**, driven through its UART pins | `ModelExact` behind the host protocol, reply by reply | **L1 / L2 gate**: built and validated; see the status below |
+| `run_l0_array` | `mac_array`: 64 lanes and the drain chain | `ModelExact::step()`, every cycle | **L0 gate, full array**: passes |
 | `run_l0` | one `mac_lane` (`LANE_ID`, default 5) | stored weights through a small mirror, every cycle | single-lane slice, kept for lane-level edge cases |
+
+## `run_top`: full top over a virtual UART (L1, L2)
+
+The whole design, the way the board sees it. `gen_top_stimulus.py` writes request frames
+with **the host package's own encoder** (`sw/fecim/protocol.py`, `build_packet`), so Lane D's
+encoder is tested against the real parser. `run_top` then, for each frame:
+
+1. bit-bangs it into `ARDUINO_IO0`: 8N1, LSB first, at the current `BAUD_INC`;
+2. receives the reply on `ARDUINO_IO1`, sampling mid-bit;
+3. decodes the same frame, applies it to `ModelExact` (`set_reg`, `write_*`,
+   `start_compute` + `step`, `results`, `argmax`) and builds the expected reply;
+4. compares the two byte for byte.
+
+On a mismatch it names the case, the frame index, the command, the byte offset, the field
+and both values. For `READ_RESULT` that includes the column and both int32 values:
+
+```
+FAIL  L0 clean 128x128                                                             86 frames
+        first of 4 mismatching frames: frame 152 (READ_RESULT, case frame 77): byte 5
+        (column 0 byte 1): rtl 0x59, model 0xE1; column 0: rtl -42634, model 57718
+```
+
+A failing case doesn't stop the run. Every case re-programs every register, its weights and
+the LFSRs, so each case starts from scratch. The exit code is 1 if any case failed.
+
+**Bring-up and ordering.** These follow the real driver:
+
+- `IDENTIFY` at the reset rate (115200).
+- Then `SET_CONFIG BAUD_INC = 32768`. That gives 32 clocks per bit, exact, about 13.5×
+  faster. The RTL applies the new `BAUD_INC` before `packet_tx` starts, so the reply to that
+  write comes back at the **new** rate. The harness handles this in one place: its receiver
+  switches before the frame is sent and its transmitter after.
+- Write-time settings go in before the weights they apply to.
+- `CTRL[2]` reseed goes right before every `COMPUTE`.
+
+**Reply fields the model can't know:**
+
+| Field | Handling |
+|---|---|
+| `IDENTIFY` CRC error count | **predicted**: counted from the frames the stimulus sends with a bad CRC |
+| `IDENTIFY` framing errors, timeouts | **predicted as 0**: the virtual UART is clean and never stalls mid-frame |
+| `STATUS[5]` last error | **predicted**: the parser's `err_latched` is sticky from the first error reply until reset |
+| `STATUS[15:8]` `result_seq` | **masked** (`kMaskResultSeq`): `config_regs` ties it to 0 because there's no port from the result buffer yet. Every masked read is counted and printed with the model's value. Delete the mask when the port lands. |
+
+**Suites** (`gen_top_stimulus.py --suite …`):
+
+| Suite | Contents | Cases | Run time |
+|---|---|---|---|
+| `full` | protocol + L0 128×128 + the §6.2 corners (argmax ties, one-hot rows 0/127) + every L1 row (`model-verification-design` §6.1) + L2 with 100 random all-six configurations + clean and all-six at 8×8 / 32×32 / 48×48 / 128×128 | 139 | 38 s, 86 M cycles |
+| `protocol` | bring-up, baud switch, register map, every error path (a one-row compute for the partial-write rule) | 3 | 1 s |
+| `ci` | protocol + short L0 + argmax ties + three L1 rows + 5 random L2 | 16 | 4 s |
+| `clean` | protocol + every clean (`NOISE_EN = 0`) compute: 1×1 to 128×128, two-pass, odd sizes, the §6.2 corners | 15 | 5 s, 13 M cycles |
+| `l0`, `l1`, `l2`, `sizes` | the parts on their own | | |
+
+The protocol cases cover:
+
+- link bring-up and the baud switch;
+- register defaults;
+- a bad CRC, both on a register write (not applied) and on a weight chunk (still streamed
+  into memory, protocol §4.1);
+- an unknown opcode;
+- writes to `STATUS`, `CYCLE_CNT` and unmapped or reserved addresses;
+- a wrong length for each command;
+- `LEN > MAX_PAYLOAD`;
+- every `READ_RESULT` range error;
+- the CRC error counter and `last_err`;
+- value filters and field masks;
+- `CTRL` clear-results and soft reset.
+
+```bash
+make -C model/cosim run_top
+python3 model/cosim/gen_top_stimulus.py --suite full -o stim.bin && ./model/cosim/run_top stim.bin
+./model/cosim/run_top stim.bin --quiet      # only failing cases and the summary
+./model/cosim/run_top stim.bin --stop       # stop at the first mismatch
+```
+
+### Status on 29 Nov 2026
+
+`run_top` needs the whole design, which exists only by merging the four branches. It was
+run against a **local integration**:
+
+- `Ethan` `9503ecd` + `Zhiting` `abd44df` + `Natalie` `af05be9`;
+- `write_path` taken from `Zhiting`, because Megan's B1 `write_path` (`8071075`) has
+  different ports from what `fecim_top` instantiates: `wt_we` / `wt_addr` / `wt_data` /
+  `busy` against `lane_*`, `d2d_sigma`, `stuck_rate`.
+
+Results:
+
+1. **`act_buffer` is one cycle early, and every compute with more than one row is wrong.**
+   The `act_buffer` in `fecim_top` is still the skeleton plus a single register.
+   activation-buffer-spec §4 and `mac_lane` need `act_bcast` in N+2, after an M9K read
+   register and a broadcast register. So row r is multiplied by activation r+1, and the last
+   row reuses its own. On the integration, the `clean` suite fails 10 of 15 cases: every
+   multi-row compute. Five cases pass: the 1×1 case, the three protocol cases, and the
+   all-zero argmax corner, where any activation gives zero. **The v0.2
+   release bitstream is built from this RTL** (`0b6bbd5`).
+2. **With that one register added** (scratch copy only; the fix belongs to Megan, B5), the
+   `clean` suite passes 15/15: the protocol, every clean shape, both passes and the corners.
+3. **`full`, with the register added: 16 pass, 123 fail.** Every failure is a non-ideality
+   that isn't implemented in RTL on any branch: `read_noise` outputs 0, `adc_quant` passes
+   values through, `act_buffer` has no IR, and the `write_path` in the top has no
+   quantization, D2D or stuck-at. Every L1 row passes exactly where its setting is a no-op
+   (D2D σ = 0, stuck 0 %, ADC 24 bits) and fails everywhere else. L1/L2 can't go green
+   until B1 (merged and wired), B4, B5 and the ADC land.
+
+**In CI** (`cosim` job):
+
+- The `protocol` suite is **blocking**. It passes on the integration as it is.
+- `clean` and `ci` run **non-blocking**, with dated comments, until the `act_buffer` fix
+  and the Lane B non-idealities land.
+- Then delete the two `continue-on-error` lines.
+
+### Mutation check (full top)
+
+Seven one-line bugs were injected into a scratch copy of the integration, with the
+`act_buffer` register added, and `run_top` was run on the `clean` suite. All seven were
+caught:
+
+| Injected bug | First report |
+|---|---|
+| activation sign-extended in `mac_lane` (**the live demo**) | `L0 clean 128x128`, `READ_RESULT` column 0: rtl −42634, model 57718 |
+| `READ_RESULT` bytes big-endian (`readout_ser`) | `protocol: register filters`, `READ_RESULT` column 0: rtl −1, model −128 |
+| argmax ties keep the highest index | `corner argmax: five columns tied`: `READ_ARGMAX` `max_idx` rtl 4, model 0 |
+| argmax ignores `ACTIVE_COLS` | `corner argmax: five columns tied`: `READ_ARGMAX` `max_idx` rtl 0x3C, model 0 |
+| CRC error counter not incremented | `protocol: error paths`: `IDENTIFY` `crc_err_cnt` rtl 0, model 1 |
+| `READ_RESULT` range check off by one | `READ_RESULT` status rtl 0x05, model 0x00 |
+| pipeline hold one cycle short (`control_fsm`) | `protocol: register filters`, `READ_RESULT` column 0: rtl 0, model −128 |
+
+The argmax-tie bug was missed at first: random tiles never tie exactly, which is why the
+suites now include the directed tie cases.
 
 ## `run_l0_array`: the full-array L0 gate
 
@@ -109,6 +240,11 @@ make -C model/cosim clean && make -C model/cosim run_l0 LANE_ID=63
 
 ## Build notes
 
+- `run_top` Verilates every module under `rtl/` except `rtl/demo/`, with `--top-module
+  fecim_top`. It builds in about 9 s.
+- The stimulus generator loads `sw/fecim/protocol.py` by path, so it needs only Python 3:
+  no pyserial, no `pip install`.
+
 - `make -C model/cosim` builds both. `make -C model/cosim VFLAGS=-Wno-fatal` keeps
   building while an RTL edit has lint warnings.
 - Needs Verilator ≥ 5 and a C++17 compiler.
@@ -121,5 +257,5 @@ make -C model/cosim clean && make -C model/cosim run_l0 LANE_ID=63
 - **B4:** when `read_noise` lands in `mac_lane`, add a noisy mode, with `NOISE_EN.read`
   and the LFSR compared per lane through `ModelExact::lane().lfsr`. `run_l0.cpp` needs
   updating in the same PR if the lane ports change.
-- **C5:** Verilate `fecim_top`, so the real `control_fsm` and `act_buffer` drive the
-  array, and compare `ModelExact::ctrl()` against them too.
+- **`run_top` green:** once the Lane B blocks are merged and wired into `fecim_top`, run
+  `--suite full`. When it passes, make the CI step blocking (C7).

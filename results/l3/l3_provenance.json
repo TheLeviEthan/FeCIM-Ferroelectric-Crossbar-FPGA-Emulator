@@ -1,0 +1,25 @@
+{
+  "task": "C9 L3 statistical validation",
+  "parameter_set": "dualport_fefet_mlc",
+  "host_driver": "sw/fecim/driver.py",
+  "source": "S. Chatterjee, S. Thomann, K. Ni, Y. S. Chauhan, H. Amrouch, IEEE Trans. Electron Devices, vol. 69, no. 9, pp. 5316-5323, 2022, doi:10.1109/TED.2022.3192808",
+  "registers": {
+    "MW_V": 2.7,
+    "SIGMA_VTH_MV": 78.75,
+    "QUANT_LEVELS": 8,
+    "QUANT_MULT": 9326,
+    "D2D_SIGMA": 18
+  },
+  "backend": "model_exact (fecim_wire_model via FeCIMDriver)",
+  "build_id": 2,
+  "commit": "9503ecd-dirty",
+  "seeds": {
+    "d2d": "0x5EED",
+    "seed_band": "0x1000..0x1009",
+    "stuck": "0x5150 + rate",
+    "read": "0xBEEF"
+  },
+  "repeats": 1000,
+  "date": "2026-11-29T17:16:38",
+  "python": "3.13.18"
+}
