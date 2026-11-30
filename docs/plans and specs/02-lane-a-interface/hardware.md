@@ -184,10 +184,30 @@ In order. Each step isolates one failure mode, so do not skip ahead.
 | Framing errors rising | Baud rate or cable; try 115200 |
 | Works at 115200, fails at 921600 | Cable length or dongle limit — fall back and note it |
 | `VersionMismatch` from the driver | Stale bitstream; reprogram and check `BUILD_ID` |
-| Board unresponsive after a bad packet | Parser timeout not implemented; press `KEY0` |
+| Board unresponsive after a bad packet | Parser timeout active (100 ms); returns to `PKT_HUNT` automatically |
 
 The three error counters in the `IDENTIFY` response are the primary debug instrument and
 make most of the above diagnosable without a scope.
+
+### 7.1 Error Handling & Recovery Behaviour (Task A8)
+
+The design implements non-blocking, fail-safe recovery mechanisms so that host crashes, dropped bytes, or illegal commands never require power-cycling or manual pushbutton intervention:
+
+1. **Parser Mid-Packet Timeout (100 ms)**:
+   - When receiving a packet, if a packet is truncated or byte transmission stalls mid-frame for `TIMEOUT_CYCLES` (5,000,000 clock cycles @ 50 MHz = 100 ms), `packet_parser` automatically aborts reception and returns to `PKT_HUNT`.
+   - The timeout increments `timeout_cnt` and `err_cnt`, latches `err_latched` (reflected on `LEDR[8]`), and produces no spurious response packet.
+   - The very next valid packet (`SYNC_H2F = 0xA5`) is accepted immediately.
+
+2. **Soft Reset (`REG_CTRL[0]` Strobe)**:
+   - Writing `1'b1` to `CTRL[0]` (register `0x00`) triggers an internal synchronous single-cycle reset strobe.
+   - Resets `control_fsm` to `CTRL_IDLE`, clears pipeline sequencing (`seq_cnt`, accumulator clear), and aborts any active computation without altering conductance weights in memory.
+   - **Baud Rate Preservation**: `REG_CTRL[0]` soft reset strictly **preserves** `baud_inc` (unlike hardware pushbutton `KEY0`, which reloads default 115200 baud). The host can issue a soft reset at 921600 baud and immediately continue communicating without having to reconnect at 115200.
+
+3. **Status Code Rejections**:
+   - `ST_BUSY (0x03)`: If the host issues a `CMD_COMPUTE` (`0x03`) while the core is currently computing (`compute_busy` asserted), the parser immediately responds with `ST_BUSY` (zero payload length) without corrupting the running inference.
+   - `ST_ADDR_RANGE (0x05)`: Returned when accessing out-of-range config register addresses (> `0x0C`), writing read-only registers (`REG_STATUS`, `REG_CYCLE_CNT`), or requesting `READ_RESULT` slices outside `active_cols` or with count zero.
+   - `ST_CRC_ERR (0x02)`: Packets with invalid CRC-8 fail checksum verification, increment `crc_err_cnt`, and return `ST_CRC_ERR` immediately.
+
 
 ---
 
