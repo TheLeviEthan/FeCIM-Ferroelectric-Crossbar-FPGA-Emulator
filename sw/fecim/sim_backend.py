@@ -151,10 +151,10 @@ class ExactSimEngine:
 
     def write_atten(self, atten_uint8: bytes, addr: int = 0) -> None:
         arr = np.frombuffer(atten_uint8, dtype=np.uint8)
-        end = addr + arr.size
-        if end > self.atten.size:
-            raise ValueError(f"Attenuation write out of bounds: {end} > {self.atten.size}")
-        self.atten[addr:end] = arr
+        if addr < 0 or addr >= self.atten.size:
+            raise ValueError(f"Attenuation start addr {addr} out of bounds for size {self.atten.size}")
+        usable = min(arr.size, self.atten.size - addr)
+        self.atten[addr : addr + usable] = arr[:usable]
 
     def compute(self) -> None:
         noise_seed = int(self.regs.get(REG_NOISE_SEED, self.seed)) & 0xFFFFFFFF

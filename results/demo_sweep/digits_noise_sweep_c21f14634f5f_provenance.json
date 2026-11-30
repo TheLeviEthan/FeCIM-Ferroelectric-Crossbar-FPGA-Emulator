@@ -1,0 +1,26 @@
+{
+  "sweep_name": "digits_noise_sweep",
+  "git_hash": "7278a05fd4c5deab4d3aa2b8c1813bd795c11f2c",
+  "build_id": "rtl_0xC8_proto_0x02",
+  "parameter_set": "dualport_fefet_mlc",
+  "seed": 42,
+  "backend": "sim",
+  "timestamp_utc": 1796036503.7976623,
+  "total_points": 2,
+  "total_samples_per_point": 10,
+  "completed_samples": 20,
+  "resumed_from_checkpoint": false,
+  "active_point_id": "pt_seed42_read",
+  "per_class_accuracy": {
+    "0": 0.5,
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0,
+    "7": 0.5,
+    "8": 0.0,
+    "9": 0.0
+  }
+}
