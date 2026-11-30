@@ -34,7 +34,12 @@ module act_buffer
     output logic [ACT_W-1:0]    act_bcast        // aligned to lane weight read
 );
 
-    assign act_bcast = '0;
+    (* ramstyle = "M9K" *) logic [ACT_W-1:0] act_mem [0:TILE_ROWS-1];
+    always_ff @(posedge clk) begin
+        if (bulk_we && (bulk_target == TGT_ACT))
+            act_mem[bulk_addr[ROW_AW-1:0]] <= bulk_data;
+        act_bcast <= act_mem[act_addr];
+    end
 
 endmodule : act_buffer
 

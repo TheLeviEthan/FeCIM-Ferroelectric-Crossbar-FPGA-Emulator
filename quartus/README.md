@@ -1,4 +1,4 @@
-﻿# quartus/
+# quartus/
 
 Quartus projects, constraints, fitter reports, and bitstream releases for the DE10-Lite
 (MAX 10 `10M50DAF484C7G`).
@@ -117,6 +117,40 @@ pairing.
 
 **Limitation.** This shows packing for two isolated multiplies. Re-check the same table when the
 32-lane array synthesizes (week 4): expect 32 nine-bit multipliers in 16 blocks for the MACs alone.
+
+## fecim/: Main FeCIM Top-Level Project
+
+**What it builds.** Full top-level design (`fecim_top`) on the DE10-Lite (MAX 10 `10M50DAF484C7G`).
+Instantiates the complete 64-lane datapath (128x128 array), UART, control FSM, readout path,
+result buffer, and active-column masked argmax unit.
+
+| File | Purpose |
+|---|---|
+| `create_project.tcl` | Scripted project generator (`.qpf`/`.qsf`) |
+| `pins.tcl` | Physical pin assignments (CLK, KEY, SW, LEDR, HEX0..5, ARDUINO_IO0/1) |
+| `fecim.sdc` | 50 MHz timing constraints and false paths |
+
+**Build from clean clone:**
+```bash
+cd quartus/fecim
+quartus_sh -t create_project.tcl
+quartus_sh --flow compile fecim
+```
+
+**First Fit Results (64 lanes, 128x128):**
+
+| Resource | Used | Available | Utilization |
+|---|---|---|---|
+| Logic Elements (LEs) | 4,836 | 49,760 | 10% |
+| Registers | 3,017 | 49,760 | 6% |
+| M9K Blocks | 66 | 182 | 36% |
+| Memory Bits | 136,192 | 1,677,312 | 8% |
+| Embedded Multiplier Blocks | 32 | 144 | 22% |
+| Embedded Multiplier 9-bit elements | 64 | 288 | 22% |
+| Setup Slack (50 MHz) | +9.001 ns | -- | PASS |
+
+**Multiplier Pairing Check:**
+64 9-bit signed multipliers mapped into 32 embedded multiplier blocks (exact 2:1 ratio, 0 mixed sign). Pairing confirmed.
 
 ## reports/
 

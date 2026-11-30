@@ -13,6 +13,8 @@ quartus/*.qpf
 quartus/*.qsf
 quartus/dsp_pack_test/*.qpf
 quartus/dsp_pack_test/*.qsf
+quartus/fecim/*.qpf
+quartus/fecim/*.qsf
 
 # Verilator / C++
 obj_dir/
