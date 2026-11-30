@@ -20,7 +20,7 @@ from .transport import SerialTransport
 class Crossbar:
     """
     Unified crossbar interface supporting:
-      - backend="sim": runs against model_exact (pybind11 or fecim_cli subprocess)
+      - backend="sim": runs against ExactSimEngine (pybind11 / CLI / NumPy exact engine)
       - backend="serial": runs against physical/FPGA hardware over COM* or /dev/ttyUSB*
     """
 
