@@ -1,5 +1,7 @@
 """Tests for identical sim/serial API, bit-exact seed parity, and 1,797-image load_digits timing."""
 
+# Run <PYTHONPATH=sw pytest -v sw/tests/test_sim_parity_and_digits.py> to test
+
 import importlib.util
 from pathlib import Path
 

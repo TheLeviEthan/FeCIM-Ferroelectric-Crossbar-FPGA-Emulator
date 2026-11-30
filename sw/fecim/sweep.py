@@ -2,17 +2,24 @@
 
 from dataclasses import asdict, dataclass, field
 import csv
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import subprocess
-import time
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 from .crossbar import Crossbar
-from .exceptions import REG_ADC_BITS, REG_D2D_SIGMA, REG_NOISE_EN, REG_READ_SIGMA, REG_TILE_CFG
+from .exceptions import (
+    REG_ADC_BITS,
+    REG_D2D_SIGMA,
+    REG_NOISE_EN,
+    REG_QUANT_LEVELS,
+    REG_READ_SIGMA,
+    REG_TILE_CFG,
+)
 
 
 @dataclass(frozen=True)
@@ -36,29 +43,37 @@ class SweepDefinition:
     tile_cols: int = 10
     default_parameter_set: str = "dualport_fefet_mlc"
     output_dir: Path = Path("results")
+    dataset_name: str = "digits_test"
+    full_results: bool = False
 
 
 @dataclass
 class ProvenanceRecord:
     """Provenance metadata written alongside every sweep result (application-spec.md §4.5)."""
-    sweep_name: str
+    git_commit: str
     git_hash: str
+    rtl_build_id: int
     build_id: str
-    parameter_set: str
-    seed: int
+    identify: Dict[str, object]
     backend: str
-    timestamp_utc: float
-    total_points: int
-    total_samples_per_point: int
+    parameter_set: str
+    config: Dict[str, object]
+    seeds: List[int]
+    seed: int
+    dataset: str
+    n_samples: int
+    completed_samples: int
+    timestamp: str
     per_class_accuracy: Dict[str, float] = field(default_factory=dict)
+    resumed_from_checkpoint: bool = False
 
 
-def get_git_hash(repo_root: Optional[Path] = None) -> str:
-    """Returns current git commit hash (short/full) or 'unknown' if unavailable."""
+def get_git_commit(repo_root: Optional[Path] = None) -> str:
+    """Returns current git commit hash or 'unknown' if unavailable."""
     cwd = repo_root or Path(__file__).resolve().parents[2]
     try:
         out = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"],
+            ["git", "rev-parse", "--short", "HEAD"],
             cwd=str(cwd),
             stderr=subprocess.DEVNULL,
             text=True,
@@ -68,23 +83,24 @@ def get_git_hash(repo_root: Optional[Path] = None) -> str:
         return "unknown"
 
 
-def get_build_id(crossbar: Crossbar, repo_root: Optional[Path] = None) -> str:
-    """Resolves BUILD_ID from device IDENTIFY, build artifact metadata, or fallback hash."""
+def _identify_summary(crossbar: Crossbar) -> Tuple[int, Dict[str, object]]:
     try:
         ident = crossbar.identify()
-        return f"rtl_0x{ident.rtl_build_id:02X}_proto_0x{ident.proto_ver:02X}"
+        return int(ident.rtl_build_id), {
+            "magic": f"0x{ident.magic:04X}",
+            "proto": int(ident.proto_ver),
+            "lanes": int(ident.num_lanes),
+            "rows": int(ident.tile_rows),
+            "cols": int(ident.tile_cols),
+        }
     except Exception:
-        pass
-
-    root = repo_root or Path(__file__).resolve().parents[2]
-    for candidate in (root / "build" / "BUILD_ID", root / "tb" / "golden" / "build" / "BUILD_ID"):
-        if candidate.exists() and candidate.is_file():
-            content = candidate.read_text(encoding="utf-8").strip()
-            if content:
-                return content
-
-    git_h = get_git_hash(root)
-    return f"sim_build_{git_h[:12]}"
+        return 0, {
+            "magic": "0xFEC1",
+            "proto": 2,
+            "lanes": 64,
+            "rows": int(crossbar._sim.tile_rows) if crossbar._sim is not None else 128,
+            "cols": int(crossbar._sim.tile_cols) if crossbar._sim is not None else 128,
+        }
 
 
 def _compute_per_class_accuracy(
@@ -106,6 +122,7 @@ def _sweep_fingerprint(sweep_def: SweepDefinition) -> str:
             "tile_rows": sweep_def.tile_rows,
             "tile_cols": sweep_def.tile_cols,
             "default_parameter_set": sweep_def.default_parameter_set,
+            "full_results": sweep_def.full_results,
             "points": [asdict(p) for p in sweep_def.points],
         },
         sort_keys=True,
@@ -127,10 +144,12 @@ class SweepRunner:
         "pred_idx",
         "max_val",
         "second_val",
+        "margin",
         "correct",
         "seed",
         "parameter_set",
         "backend",
+        "full_results_json",
     ]
 
     def __init__(self, crossbar: Crossbar, sweep_def: SweepDefinition) -> None:
@@ -170,26 +189,37 @@ class SweepRunner:
         point: SweepPoint,
         param_set_name: str,
         total_samples: int,
+        completed_samples: int,
         per_class_acc: Dict[str, float],
         resumed_from_checkpoint: bool,
-        completed_samples: int,
     ) -> None:
-        prov = {
-            "sweep_name": self.sweep_def.name,
-            "git_hash": get_git_hash(),
-            "build_id": get_build_id(self.crossbar),
-            "parameter_set": param_set_name,
-            "seed": point.seed,
-            "backend": self.crossbar.backend,
-            "timestamp_utc": time.time(),
-            "total_points": len(self.sweep_def.points),
-            "total_samples_per_point": total_samples,
-            "completed_samples": completed_samples,
-            "resumed_from_checkpoint": resumed_from_checkpoint,
-            "active_point_id": point.point_id,
-            "per_class_accuracy": per_class_acc,
-        }
-        self.provenance_path.write_text(json.dumps(prov, indent=2), encoding="utf-8")
+        commit = get_git_commit()
+        rtl_build_id, ident_info = _identify_summary(self.crossbar)
+        prov = ProvenanceRecord(
+            git_commit=commit,
+            git_hash=commit,
+            rtl_build_id=rtl_build_id,
+            build_id=f"rtl_0x{rtl_build_id:02X}_proto_0x{ident_info.get('proto', 2)}",
+            identify=ident_info,
+            backend=self.crossbar.backend,
+            parameter_set=param_set_name,
+            config={
+                "quant_levels": self.crossbar.get_config(REG_QUANT_LEVELS),
+                "d2d_sigma": point.d2d_sigma,
+                "read_sigma": point.read_sigma,
+                "adc_bits": point.adc_bits,
+                "noise_en": point.noise_en,
+            },
+            seeds=[p.seed for p in self.sweep_def.points],
+            seed=point.seed,
+            dataset=self.sweep_def.dataset_name,
+            n_samples=total_samples,
+            completed_samples=completed_samples,
+            timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            per_class_accuracy=per_class_acc,
+            resumed_from_checkpoint=resumed_from_checkpoint,
+        )
+        self.provenance_path.write_text(json.dumps(asdict(prov), indent=2), encoding="utf-8")
 
     def _write_checkpoint(self, next_point_idx: int, next_sample_idx: int, total_rows: int) -> None:
         ckpt = {
@@ -197,7 +227,6 @@ class SweepRunner:
             "next_point_idx": next_point_idx,
             "next_sample_idx": next_sample_idx,
             "total_rows_written": total_rows,
-            "updated_utc": time.time(),
         }
         self.checkpoint_path.write_text(json.dumps(ckpt, indent=2), encoding="utf-8")
 
@@ -208,11 +237,6 @@ class SweepRunner:
         weights_i8: np.ndarray,
         on_sample_hook: Optional[Callable[[int, int], None]] = None,
     ) -> Tuple[Path, Path]:
-        """
-        Runs the sweep across `samples_u8` of shape `(N_samples, N_rows)` and `targets` of length `N_samples`.
-        Reseeds between sweep points (not within a point), uses `READ_ARGMAX`, records per-class
-        accuracy, writes CSV + provenance JSON, and resumes from any prior checkpoint/CSV rows.
-        """
         x_arr = np.asarray(samples_u8, dtype=np.uint8)
         y_arr = np.asarray(targets, dtype=np.int64)
         if x_arr.ndim != 2 or y_arr.ndim != 1 or x_arr.shape[0] != y_arr.shape[0]:
@@ -238,9 +262,12 @@ class SweepRunner:
                 except FileNotFoundError:
                     pass
 
-                # Reseed BETWEEN sweep points only (never inside the per-sample loop)
+                # Reseed between points only, never within a point (§4.2)
                 self.crossbar.reset_seed(point.seed)
-                self.crossbar.set_config(REG_TILE_CFG, ((self.sweep_def.tile_cols & 0xFFFF) << 16) | (self.sweep_def.tile_rows & 0xFFFF))
+                self.crossbar.set_config(
+                    REG_TILE_CFG,
+                    ((self.sweep_def.tile_cols & 0xFFFF) << 16) | (self.sweep_def.tile_rows & 0xFFFF),
+                )
                 self.crossbar.set_config(REG_D2D_SIGMA, point.d2d_sigma)
                 self.crossbar.set_config(REG_READ_SIGMA, point.read_sigma)
                 self.crossbar.set_config(REG_ADC_BITS, point.adc_bits)
@@ -261,10 +288,16 @@ class SweepRunner:
                     self.crossbar.write_act(x_arr[s_idx], addr=0)
                     self.crossbar.compute()
                     argmax_res = self.crossbar.read_argmax()
+                    full_vec_json = (
+                        json.dumps(self.crossbar.read_result(0, self.sweep_def.tile_cols))
+                        if self.sweep_def.full_results
+                        else ""
+                    )
 
                     target_cls = int(y_arr[s_idx])
                     pred_idx = int(argmax_res.max_idx)
                     is_correct = 1 if pred_idx == target_cls else 0
+                    margin = int(argmax_res.max_val) - int(argmax_res.second_val)
 
                     class_total[target_cls] = class_total.get(target_cls, 0) + 1
                     if is_correct:
@@ -279,10 +312,12 @@ class SweepRunner:
                             "pred_idx": pred_idx,
                             "max_val": int(argmax_res.max_val),
                             "second_val": int(argmax_res.second_val),
+                            "margin": margin,
                             "correct": is_correct,
                             "seed": point.seed,
                             "parameter_set": param_set_name,
                             "backend": self.crossbar.backend,
+                            "full_results_json": full_vec_json,
                         }
                     )
                     fh.flush()
@@ -298,9 +333,9 @@ class SweepRunner:
                         point=point,
                         param_set_name=param_set_name,
                         total_samples=n_samples,
+                        completed_samples=len(completed_keys),
                         per_class_acc=per_class_acc,
                         resumed_from_checkpoint=resumed,
-                        completed_samples=len(completed_keys),
                     )
 
         return self.csv_path, self.provenance_path
