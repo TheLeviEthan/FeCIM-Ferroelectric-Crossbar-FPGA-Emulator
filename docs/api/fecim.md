@@ -1,0 +1,3 @@
+# `fecim`
+
+FeCIM Python package.
