@@ -1,5 +1,6 @@
 """Unified FeCIM Crossbar interface for sim and serial backends."""
 
+from pathlib import Path
 from typing import List, Optional, Sequence, Union
 
 import numpy as np
@@ -27,6 +28,7 @@ class Crossbar:
         tile_cols: int = 128,
         num_lanes: int = 64,
         retries: int = 3,
+        cli_path: Optional[Path] = None,
     ) -> None:
         if backend not in ("sim", "serial"):
             raise ValueError(f"Unsupported backend {backend!r}; expected 'sim' or 'serial'")
@@ -38,12 +40,15 @@ class Crossbar:
         self._sim: Optional[ExactSimEngine] = None
 
         if backend == "sim":
-            self._sim = ExactSimEngine(
-                tile_rows=tile_rows,
-                tile_cols=tile_cols,
-                num_lanes=num_lanes,
-                seed=self.seed,
-            )
+            kwargs = {
+                "tile_rows": tile_rows,
+                "tile_cols": tile_cols,
+                "num_lanes": num_lanes,
+                "seed": self.seed,
+            }
+            if cli_path is not None:
+                kwargs["cli_path"] = cli_path
+            self._sim = ExactSimEngine(**kwargs)
         else:
             if not port:
                 raise ValueError("port (e.g. 'COM6' or '/dev/ttyUSB0') is required for backend='serial'")

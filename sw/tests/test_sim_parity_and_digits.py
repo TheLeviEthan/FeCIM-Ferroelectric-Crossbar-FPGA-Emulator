@@ -11,14 +11,16 @@ from fecim.exceptions import REG_NOISE_EN, REG_NOISE_SEED, REG_READ_SIGMA
 
 
 def _get_run_digits_pass():
-    bench_path = Path(__file__).resolve().parents[1] / "examples" / "bench_digits_throughput.py"
-    if not bench_path.exists():
-        pytest.skip(f"Missing {bench_path}")
-    spec = importlib.util.spec_from_file_location("bench_digits_throughput", bench_path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.run_digits_pass
+    examples_dir = Path(__file__).resolve().parents[1] / "examples"
+    for candidate in ("bench_digits_throughput.py", "bench_digits_throughput_2.py"):
+        bench_path = examples_dir / candidate
+        if bench_path.exists():
+            spec = importlib.util.spec_from_file_location("bench_digits_throughput", bench_path)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod.run_digits_pass
+    pytest.skip(f"Missing benchmark script in {examples_dir}")
 
 
 def test_identical_api_methods_between_sim_and_serial(monkeypatch):
@@ -70,6 +72,7 @@ def test_identical_api_methods_between_sim_and_serial(monkeypatch):
         assert callable(getattr(ser_cb, name))
 
     ser_cb.close()
+    sim_cb.close()
 
 
 def test_bit_exact_with_model_path_for_same_seed():
@@ -91,6 +94,20 @@ def test_bit_exact_with_model_path_for_same_seed():
 
         assert cb_a.read_result(0, 8) == cb_b.read_result(0, 8)
         assert cb_a.read_argmax() == cb_b.read_argmax()
+
+        if cb_a._sim is not None and cb_a._sim._pybind_mod is not None:
+            direct = cb_a._sim._pybind_mod.model_exact(
+                weights,
+                acts,
+                np.full((16,), 255, dtype=np.uint8),
+                seed,
+                1 << 2,
+                0,
+                32,
+                cb_a._sim.get_config(0x07),
+                cb_a._sim.tile_rows,
+            )
+            assert cb_a.read_result(0, 8) == [int(v) for v in direct[:8]]
 
 
 def test_full_1797_load_digits_throughput_timed():

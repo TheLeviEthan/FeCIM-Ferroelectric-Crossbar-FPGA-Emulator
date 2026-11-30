@@ -20,20 +20,23 @@ def run_digits_pass(seed: int = 42) -> tuple[int, float, float]:
     w_i8 = rng.integers(-64, 65, size=(64, 10), dtype=np.int8)
 
     cb = Crossbar(backend="sim", seed=seed)
-    cb.set_config(0x01, (10 << 16) | 64)  # active_cols=10, active_rows=64
-    cb.write_weights(w_i8, addr=0)
+    try:
+        cb.set_config(0x01, (10 << 16) | 64)  # active_cols=10, active_rows=64
+        cb.write_weights(w_i8, addr=0)
 
-    correct = 0
-    t0 = time.perf_counter()
-    for idx in range(x_u8.shape[0]):
-        cb.write_act(x_u8[idx], addr=0)
-        cb.compute()
-        pred = cb.read_argmax().max_idx
-        if pred == int(targets[idx]):
-            correct += 1
-    elapsed_s = time.perf_counter() - t0
-    images_per_sec = x_u8.shape[0] / elapsed_s if elapsed_s > 0 else 0.0
-    return x_u8.shape[0], elapsed_s, images_per_sec
+        correct = 0
+        t0 = time.perf_counter()
+        for idx in range(x_u8.shape[0]):
+            cb.write_act(x_u8[idx], addr=0)
+            cb.compute()
+            pred = cb.read_argmax().max_idx
+            if pred == int(targets[idx]):
+                correct += 1
+        elapsed_s = time.perf_counter() - t0
+        images_per_sec = x_u8.shape[0] / elapsed_s if elapsed_s > 0 else 0.0
+        return x_u8.shape[0], elapsed_s, images_per_sec
+    finally:
+        cb.close()
 
 
 if __name__ == "__main__":
