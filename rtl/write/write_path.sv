@@ -42,11 +42,11 @@ module write_path
     output logic [WEIGHT_W-1:0] lane_wdata
 );
 
-    // TODO: D2D/stuck use fecim_pkg::cell_hash16() on the GLOBAL cell address.
-    assign lane_we    = 1'b0;
-    assign lane_sel   = '0;
-    assign lane_waddr = '0;
-    assign lane_wdata = '0;
+    // Pass-through weight writes to lanes
+    assign lane_we    = bulk_we && (bulk_target == TGT_WEIGHTS);
+    assign lane_sel   = bulk_addr[ROW_AW +: LANE_AW];
+    assign lane_waddr = {bulk_addr[ROW_AW+COL_AW-1:ROW_AW+LANE_AW], bulk_addr[ROW_AW-1:0]};
+    assign lane_wdata = bulk_data;
 
 endmodule : write_path
 

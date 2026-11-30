@@ -1,7 +1,9 @@
 // Lane A response packet transmitter.
 // Wire format: [5A][STATUS][LEN_LO][LEN_HI][PAYLOAD...][CRC8]
 // CRC covers STATUS, LEN_LO, LEN_HI, and PAYLOAD (not sync).
-module packet_tx import fecim_pkg::*; (
+module packet_tx
+    import fecim_pkg::*;
+(
     input logic clk,
     input logic rst_n,
     input logic resp_valid,
@@ -16,6 +18,9 @@ module packet_tx import fecim_pkg::*; (
     output logic tx_start,
     input logic tx_busy
 );
+    // resp_cmd reserved for response formatting; Verilator ignores *unused* names
+    logic unused_ok;
+    assign unused_ok = &{1'b0, resp_cmd};
     typedef enum logic [3:0] {
         S_IDLE, S_SYNC, S_STATUS, S_LEN_LO, S_LEN_HI,
         S_PAYLOAD_REQ, S_PAYLOAD_WAIT, S_CRC, S_WAIT_BUSY, S_WAIT_DONE

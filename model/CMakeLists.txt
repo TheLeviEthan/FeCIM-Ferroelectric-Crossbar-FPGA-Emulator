@@ -40,20 +40,36 @@ add_executable(model_tests
     tests/test_main.cpp
     tests/test_primitives.cpp
     tests/test_write_path.cpp
+    tests/test_write_path_d2d_stuck.cpp
+    tests/test_read_path.cpp
     tests/test_model_ideal.cpp
     tests/test_model.cpp
-    tests/test_model_exact_stub.cpp
+    tests/test_model_step.cpp
     tests/test_mac_lane_vectors.cpp
+    tests/test_write_path_vectors.cpp
+    tests/test_read_path_vectors.cpp
 )
 target_link_libraries(model_tests PRIVATE fecim_model)
 target_compile_options(model_tests PRIVATE ${FECIM_WARNINGS})
 # Shared golden vectors are read in place from tb/golden/, never copied into
-# the build, so a stale copy can't pass. Used by test_mac_lane_vectors.cpp.
+# the build, so a stale copy can't pass. Used by test_mac_lane_vectors.cpp
+# test_write_path_vectors.cpp and test_read_path_vectors.cpp.
 target_compile_definitions(model_tests PRIVATE
     FECIM_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../tb/golden")
 
 # Keep the binary at build/model_tests (CI path) on multi-config generators too.
 set_target_properties(model_tests PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR})
+
+# ---- pre-alpha demo -------------------------------------------------------
+# ./build/fecim_demo [seed]: clean path bit-exact vs model_ideal, then the
+# error conductance quantization introduces at N levels.
+add_executable(fecim_demo examples/demo_mvm.cpp)
+target_link_libraries(fecim_demo PRIVATE fecim_model)
+target_compile_options(fecim_demo PRIVATE ${FECIM_WARNINGS})
+set_target_properties(fecim_demo PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
     RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}
     RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR})

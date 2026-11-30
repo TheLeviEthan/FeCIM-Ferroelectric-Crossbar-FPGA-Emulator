@@ -68,6 +68,50 @@ jobs:
       - name: Lint mac_lane (standalone)
         if: ${{ !cancelled() }}
         run: verilator --lint-only -Wall --top-module mac_lane $RTL_LIBS rtl/fecim_pkg.sv rtl/array/mac_lane.sv
+      - name: Lint mac_array (standalone)
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # non-blocking until the owner's fix lands; then delete this line
+        run: verilator --lint-only -Wall --top-module mac_array $RTL_LIBS rtl/fecim_pkg.sv rtl/array/mac_array.sv
+      # Lane A (Zhiting): packet layer.
+        # mac_array (Lane B: still wired to mac_lane's old ports) and the
+        # packet modules (Lane A: -Wall width/unused warnings) do not lint
+        # clean yet. These three steps report as warnings without failing the
+        # job; each owner deletes its continue-on-error line with their fix.
+      - name: Lint packet_parser (standalone)
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # non-blocking until the owner's fix lands; then delete this line
+        run: verilator --lint-only -Wall --top-module packet_parser $RTL_LIBS rtl/fecim_pkg.sv rtl/packet/packet_parser.sv
+      - name: Lint packet_tx (standalone)
+        if: ${{ !cancelled() }}
+        continue-on-error: true   # non-blocking until the owner's fix lands; then delete this line
+        run: verilator --lint-only -Wall --top-module packet_tx $RTL_LIBS rtl/fecim_pkg.sv rtl/packet/packet_tx.sv
+      # Lane A (Zhiting): control FSM
+      - name: Lint control_fsm (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module control_fsm $RTL_LIBS rtl/fecim_pkg.sv rtl/control/control_fsm.sv
+      # Lane A (Zhiting): readout serializer
+      - name: Lint readout_ser (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module readout_ser $RTL_LIBS rtl/fecim_pkg.sv rtl/control/readout_ser.sv
+      # Lane B: result buffer & argmax unit
+      - name: Lint result_buffer (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module result_buffer $RTL_LIBS rtl/fecim_pkg.sv rtl/result/result_buffer.sv
+      - name: Lint argmax_unit (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module argmax_unit $RTL_LIBS rtl/fecim_pkg.sv rtl/result/argmax_unit.sv
+
+# sim - build and run every self-checking SystemVerilog testbench
+# tb/run_sims.sh is the single list of testbenches; run it locally the same way.
+# A testbench passes only if it exits 0, prints PASS, and prints no FAIL/%Error.
+  sim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Run testbenches
+        run: tb/run_sims.sh
 
 
 # model - build and run model tests
@@ -81,10 +125,18 @@ jobs:
         run: cmake -S model -B build && cmake --build build
       - name: Run model tests
         run: ./build/model_tests
+      # pre-alpha demo doubles as a smoke test: exits 1 unless the clean
+      # datapath is bit-exact against model_ideal on a full tile
+      - name: Run model demo
+        run: ./build/fecim_demo
       # golden vectors are committed files; fail if someone edited the
       # generator (or fecim_pkg.sv geometry) without regenerating them
       - name: Check mac_lane golden vectors are current
         run: python3 tb/golden/mac_lane/gen_mac_lane_vectors.py --check
+      - name: Check write_path golden vectors are current
+        run: python3 tb/golden/write_path/gen_write_path_vectors.py --check
+      - name: Check read-path golden vectors are current
+        run: python3 tb/golden/gen_read_path_vectors.py --check
 
 # cycle by cycle EQUIVALENCE CHECK on entire datapath with stochasticity turned off
 # both the Verilated RTL and C++ model live in one process as C++ objects
@@ -93,29 +145,30 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      # GATE: skip (green, with a notice) until the week-4 harness lands.
-        # A job-level `if:` cannot see repo files (it runs before checkout),
-        # so a step checks and the rest key off its output.
-        # REMOVE THIS GATE once the harness is merged: after that, a missing
-        # Makefile is a real failure, and a skip would hide the L0 gate.
-      - name: Check co-simulation harness exists
-        id: gate
-        run: |
-          if [ -f model/cosim/Makefile ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::cosim skipped: model/cosim/Makefile not on this branch yet (week-4 harness)"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          fi
+      # Single-lane slice of the L0 gate: Verilated mac_lane vs model_exact
+        # and model_ideal, every cycle and every pass (model/cosim/run_l0.cpp).
+        # The skip gate is gone: a missing harness is now a real failure.
       - name: Install Verilator
-        if: steps.gate.outputs.ready == 'true'
         run: sudo apt-get update && sudo apt-get install -y verilator
-      - name: Build co-simulation harness
-        if: steps.gate.outputs.ready == 'true'
+      - name: Build co-simulation harnesses
         run: make -C model/cosim
-      - name: Run L0 bit-exact gate
-        if: steps.gate.outputs.ready == 'true'
-        run: ./model/cosim/run_l0
+      # Full-array L0 gate (C4): Verilated mac_array vs ModelExact::step(),
+        # every lane every cycle, plus rtl == model_exact == model_ideal.
+        # Short run here; the full gate is `run_l0_array 1 1000` (~12 s).
+      - name: Run full-array L0 gate (128x128, and 48 rows x 100 cols)
+        run: |
+          ./model/cosim/run_l0_array 1 50
+          ./model/cosim/run_l0_array 2 50 48 100
+      - name: Run single-lane L0 gate (lane 5)
+        run: ./model/cosim/run_l0 1 500
+      # lanes 0 and 63 are the decode edge cases (lowest/highest LANE_ID)
+      - name: Run single-lane L0 gate on edge lanes (0, 63)
+        run: |
+          for l in 0 63; do
+            rm -rf model/cosim/obj_dir model/cosim/run_l0
+            make -C model/cosim run_l0 LANE_ID=$l
+            ./model/cosim/run_l0 2 200
+          done
 
 # Python tests for the software package
 # check Python code for syntax, style, and potential errors
@@ -141,7 +194,15 @@ jobs:
           python-version: '3.11'
       - name: Install package and test dependencies
         if: steps.gate.outputs.ready == 'true'
-        run: pip install -e './sw[test]'
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install -e ./sw pytest
+          python -m pip install -e './sw[test]'
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Run Python tests
         if: steps.gate.outputs.ready == 'true'
-        run: pytest sw/tests
+        run: |
+          which python
+          python -m pytest sw/tests
