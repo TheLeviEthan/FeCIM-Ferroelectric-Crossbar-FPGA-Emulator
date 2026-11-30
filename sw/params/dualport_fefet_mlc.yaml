@@ -1,0 +1,16 @@
+name: dualport_fefet_mlc
+description: Dual-port FeFET MLC parameter set with paired quantization and IR attenuation
+tile_rows: 128
+tile_cols: 128
+quant_levels: 16
+d2d_sigma: 12
+read_sigma: 8
+noise_seed: 2026
+noise_en: 22   # bit1 (D2D) | bit2 (read noise) | bit4 (IR attenuation)
+adc_bits: 12
+stuck_rate: 0
+ir_drop:
+  enabled: true
+  alpha: 0.10
+  beta: 0.04
+  min_atten_q0_8: 160

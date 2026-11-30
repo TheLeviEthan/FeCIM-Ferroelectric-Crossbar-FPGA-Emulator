@@ -1,10 +1,16 @@
 """Unified FeCIM Crossbar interface for sim and serial backends."""
 
 from pathlib import Path
-from typing import List, Optional, Sequence, Union
+from typing import Dict, List, Optional, Sequence, Union
 
 import numpy as np
 
+from .calibration import (
+    ParameterSet,
+    apply_parameter_set,
+    find_parameter_set_file,
+    load_parameter_set_from_yaml,
+)
 from .driver import ArgmaxResult, DeviceIdentity, FeCIMDriver
 from .exceptions import REG_BAUD_INC, REG_QUANT_LEVELS, REG_QUANT_MULT
 from .sim_backend import ExactSimEngine
@@ -38,6 +44,8 @@ class Crossbar:
         self._transport: Optional[SerialTransport] = None
         self._driver: Optional[FeCIMDriver] = None
         self._sim: Optional[ExactSimEngine] = None
+        self.last_parameter_set: Optional[ParameterSet] = None
+        self._last_written_regs: Dict[int, int] = {}
 
         if backend == "sim":
             kwargs = {
@@ -93,6 +101,22 @@ class Crossbar:
         self.set_config(REG_BAUD_INC, baud_inc)
         if self._transport is not None:
             self._transport.set_baudrate(baudrate)
+
+    def load_parameter_set(
+        self,
+        param_set_name: str,
+        params_dir: Optional[Path] = None,
+    ) -> ParameterSet:
+        """
+        Loads and validates a named YAML parameter set, writes all config registers
+        (including paired QUANT_LEVELS and QUANT_MULT), and sends the IR attenuation
+        profile via WRITE_ATTEN in one call.
+        """
+        yaml_path = find_parameter_set_file(param_set_name, params_dir=params_dir)
+        param_set = load_parameter_set_from_yaml(yaml_path)
+        self.last_parameter_set = param_set
+        self._last_written_regs = apply_parameter_set(self, param_set)
+        return param_set
 
     def write_weights(
         self,
