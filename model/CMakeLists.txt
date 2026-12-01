@@ -44,7 +44,7 @@ add_executable(model_tests
     tests/test_read_path.cpp
     tests/test_model_ideal.cpp
     tests/test_model.cpp
-    tests/test_model_exact_stub.cpp
+    tests/test_model_step.cpp
     tests/test_mac_lane_vectors.cpp
     tests/test_write_path_vectors.cpp
     tests/test_read_path_vectors.cpp
@@ -70,6 +70,18 @@ add_executable(fecim_demo examples/demo_mvm.cpp)
 target_link_libraries(fecim_demo PRIVATE fecim_model)
 target_compile_options(fecim_demo PRIVATE ${FECIM_WARNINGS})
 set_target_properties(fecim_demo PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR})
+
+# ---- ModelExact behind the wire protocol (C8) --------------------------------
+# ./build/fecim_wire_model: request frames on stdin, reply frames on stdout,
+# through the same VirtualBoard run_top checks the RTL against. The host
+# driver talks to it over a pipe (sw/examples/check_hw_vs_model.py).
+add_executable(fecim_wire_model tools/fecim_wire_model.cpp)
+target_link_libraries(fecim_wire_model PRIVATE fecim_model)
+target_compile_options(fecim_wire_model PRIVATE ${FECIM_WARNINGS})
+set_target_properties(fecim_wire_model PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
     RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}
     RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR})

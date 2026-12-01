@@ -1,10 +1,11 @@
+`timescale 1ns/1ps
 //=============================================================================
 // mac_lane.sv -- one crossbar column per pass.
 //
 // Week 2: clean datapath only. Read noise (week 5) adds noise_q at the w_n add;
 // ADC is shared at the drain-chain output, not in the lane.
 //
-// Pipeline (activation-buffer-spec.md §4):
+// Pipeline (activation-buffer-spec.md Â§4):
 //   N   : w_addr -> weight M9K address            acc_en high = row issued
 //   N+1 : M9K out -> w_align                      v1
 //   N+2 : w_n = w_align (+ noise), 9x9 multiply   v2 gates prod
@@ -94,7 +95,7 @@ module mac_lane
     //-------------------------------------------------------------------------
     logic signed [W_N_W-1:0]  w_n;
     logic signed [W_N_W-1:0]  act9;
-    logic signed [PROD_W-1:0] prod;
+    (* multstyle = "dsp" *) logic signed [PROD_W-1:0] prod;
 
     assign w_n  = {w_align[WEIGHT_W-1], w_align};   // sign-extend; + noise_q in week 5
     assign act9 = {1'b0, act_bcast};                // zero-extend to signed-positive

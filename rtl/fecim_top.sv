@@ -25,8 +25,10 @@ module fecim_top
 
     assign clk = MAX10_CLK1_50;
 
+    // synthesis translate_off
     // Elaboration-time parameter checks (no hardware).
     fecim_pkg_checks u_pkg_checks ();
+    // synthesis translate_on
 
     //-------------------------------------------------------------------------
     // Reset and slow asynchronous inputs
@@ -116,13 +118,22 @@ module fecim_top
 
     // Diagnostics
     logic [15:0]           rx_byte_cnt, err_cnt;
+    logic [15:0]           crc_err_cnt, timeout_cnt, framing_err_cnt;
     logic                  err_latched;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) framing_err_cnt <= 16'd0;
+        else if (rx_frame_err) framing_err_cnt <= framing_err_cnt + 16'd1;
+    end
 
     // Array / results (B -> A)
     logic                  lane_we;
     logic [LANE_AW-1:0]    lane_sel;
     logic [SEQ_AW-1:0]     lane_waddr;
     logic [WEIGHT_W-1:0]   lane_wdata;
+    logic [NUM_LANES-1:0]  wt_we;
+    logic [ROW_AW+COL_AW-1:0] wt_addr;
+    logic signed [WEIGHT_W-1:0] wt_data;
     logic [ACT_W-1:0]      act_bcast;
     logic [ACC_W-1:0]      chain_out, adc_out;
     logic [COL_AW-1:0]     result_raddr;
@@ -130,6 +141,11 @@ module fecim_top
     logic                  results_valid;
     logic [COL_AW-1:0]     argmax_idx;
     logic [ACC_W-1:0]      argmax_val, argmax_second;
+
+    assign lane_we    = |wt_we;
+    assign lane_sel   = wt_addr[ROW_AW +: LANE_AW];
+    assign lane_waddr = {wt_addr[ROW_AW+COL_AW-1:ROW_AW+LANE_AW], wt_addr[ROW_AW-1:0]};
+    assign lane_wdata = wt_data;
 
     //=========================================================================
     // Lane A
@@ -166,6 +182,7 @@ module fecim_top
         .rst_n         (rst_n),
         .rx_data       (rx_data),
         .rx_valid      (rx_valid),
+        .active_cols   (active_cols),
         .bulk_we       (bulk_we),
         .bulk_target   (bulk_target),
         .bulk_addr     (bulk_addr),
@@ -188,6 +205,8 @@ module fecim_top
         .resp_ready    (resp_ready),
         .rx_byte_cnt   (rx_byte_cnt),
         .err_cnt       (err_cnt),
+        .crc_err_cnt   (crc_err_cnt),
+        .timeout_cnt   (timeout_cnt),
         .err_latched   (err_latched)
     );
 
@@ -258,20 +277,29 @@ module fecim_top
     );
 
     readout_ser u_readout_ser (
-        .clk           (clk),
-        .rst_n         (rst_n),
-        .rd_go         (rd_go),
-        .rd_argmax     (rd_argmax),
-        .rd_start      (rd_start),
-        .rd_count      (rd_count),
-        .result_raddr  (result_raddr),
-        .result_rdata  (result_rdata),
-        .argmax_idx    (argmax_idx),
-        .argmax_val    (argmax_val),
-        .argmax_second (argmax_second),
-        .rd_data       (pl_data),
-        .rd_valid      (pl_valid),
-        .rd_next       (pl_next)
+        .clk             (clk),
+        .rst_n           (rst_n),
+        .resp_valid      (resp_valid),
+        .resp_cmd        (resp_cmd),
+        .resp_status     (resp_status),
+        .resp_len        (resp_len),
+        .resp_ready      (resp_ready),
+        .cfg_rdata       (cfg_rdata),
+        .framing_err_cnt (framing_err_cnt),
+        .crc_err_cnt     (crc_err_cnt),
+        .timeout_cnt     (timeout_cnt),
+        .rd_go           (rd_go),
+        .rd_argmax       (rd_argmax),
+        .rd_start        (rd_start),
+        .rd_count        (rd_count),
+        .result_raddr    (result_raddr),
+        .result_rdata    (result_rdata),
+        .argmax_idx      (argmax_idx),
+        .argmax_val      (argmax_val),
+        .argmax_second   (argmax_second),
+        .rd_data         (pl_data),
+        .rd_valid        (pl_valid),
+        .rd_next         (pl_next)
     );
 
     display_driver u_display_driver (
@@ -310,12 +338,10 @@ module fecim_top
         .noise_en     (noise_en),
         .quant_levels (quant_levels),
         .quant_mult   (quant_mult),
-        .d2d_sigma    (d2d_sigma),
-        .stuck_rate   (stuck_rate),
-        .lane_we      (lane_we),
-        .lane_sel     (lane_sel),
-        .lane_waddr   (lane_waddr),
-        .lane_wdata   (lane_wdata)
+        .wt_we        (wt_we),
+        .wt_addr      (wt_addr),
+        .wt_data      (wt_data),
+        .busy         ()
     );
 
     act_buffer u_act_buffer (
@@ -374,6 +400,7 @@ module fecim_top
         .clk           (clk),
         .rst_n         (rst_n),
         .clear         (run_start),
+        .active_cols   (active_cols),
         .in_valid      (drain_we),
         .in_idx        (drain_addr),
         .in_val        (adc_out),

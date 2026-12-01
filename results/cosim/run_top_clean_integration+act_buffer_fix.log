@@ -1,0 +1,17 @@
+ok    protocol: identify at reset baud, switch baud, register defaults             16 frames
+ok    protocol: error paths                                                        22 frames
+ok    protocol: register filters and CTRL strobes                                  37 frames
+ok    L0 clean 128x128                                                             86 frames
+ok    corner argmax: five columns tied from column 0, 16x16                        31 frames
+ok    corner argmax: exactly two columns tied (3, 9), 16x16                        31 frames
+ok    corner argmax: all weights zero, 16x16                                       31 frames
+ok    corner one-hot activation rows 0 and 127, 128x8                              25 frames
+ok    clean 1x1                                                                    23 frames
+ok    clean 2x1                                                                    23 frames
+ok    clean 8x8                                                                    30 frames
+ok    clean 32x32                                                                  54 frames
+ok    clean 48x48                                                                  70 frames
+ok    clean 128x48                                                                 46 frames
+ok    clean 17x65                                                                  87 frames
+note: STATUS[15:8] result_seq masked in 13 reads (config_regs ties it to 0; model's last value 21)
+PASS: full-top co-sim, 15 cases, 612 frames, 0 failed, 13312041 cycles

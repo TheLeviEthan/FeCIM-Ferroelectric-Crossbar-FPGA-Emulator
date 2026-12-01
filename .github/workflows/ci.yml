@@ -70,21 +70,31 @@ jobs:
         run: verilator --lint-only -Wall --top-module mac_lane $RTL_LIBS rtl/fecim_pkg.sv rtl/array/mac_lane.sv
       - name: Lint mac_array (standalone)
         if: ${{ !cancelled() }}
-        continue-on-error: true   # non-blocking until the owner's fix lands; then delete this line
         run: verilator --lint-only -Wall --top-module mac_array $RTL_LIBS rtl/fecim_pkg.sv rtl/array/mac_array.sv
-      # Lane A (Zhiting): packet layer.
-        # mac_array (Lane B: still wired to mac_lane's old ports) and the
-        # packet modules (Lane A: -Wall width/unused warnings) do not lint
-        # clean yet. These three steps report as warnings without failing the
-        # job; each owner deletes its continue-on-error line with their fix.
+      # Lane A (Zhiting): packet layer. All standalone lint is blocking: the
+        # owners' -Wall fixes landed (mac_array 61c93fe, packet layer on the
+        # Zhiting branch); re-checked clean on 29 Nov 2026.
       - name: Lint packet_parser (standalone)
         if: ${{ !cancelled() }}
-        continue-on-error: true   # non-blocking until the owner's fix lands; then delete this line
         run: verilator --lint-only -Wall --top-module packet_parser $RTL_LIBS rtl/fecim_pkg.sv rtl/packet/packet_parser.sv
       - name: Lint packet_tx (standalone)
         if: ${{ !cancelled() }}
-        continue-on-error: true   # non-blocking until the owner's fix lands; then delete this line
         run: verilator --lint-only -Wall --top-module packet_tx $RTL_LIBS rtl/fecim_pkg.sv rtl/packet/packet_tx.sv
+      # Lane A (Zhiting): control FSM
+      - name: Lint control_fsm (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module control_fsm $RTL_LIBS rtl/fecim_pkg.sv rtl/control/control_fsm.sv
+      # Lane A (Zhiting): readout serializer
+      - name: Lint readout_ser (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module readout_ser $RTL_LIBS rtl/fecim_pkg.sv rtl/control/readout_ser.sv
+      # Lane B: result buffer & argmax unit
+      - name: Lint result_buffer (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module result_buffer $RTL_LIBS rtl/fecim_pkg.sv rtl/result/result_buffer.sv
+      - name: Lint argmax_unit (standalone)
+        if: ${{ !cancelled() }}
+        run: verilator --lint-only -Wall --top-module argmax_unit $RTL_LIBS rtl/fecim_pkg.sv rtl/result/argmax_unit.sv
 
 # sim - build and run every self-checking SystemVerilog testbench
 # tb/run_sims.sh is the single list of testbenches; run it locally the same way.
@@ -95,11 +105,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install Verilator
         run: sudo apt-get update && sudo apt-get install -y verilator
-      # tb_uart_edge is left out until it is updated for baud_gen's baud_inc
-        # port (it still passes a BAUD_INC parameter, so it does not build).
-        # Add it back to this list, or just run tb/run_sims.sh, once fixed.
+      # No argument list: every testbench registered in tb/run_sims.sh runs,
+        # so a new testbench is covered the moment it is registered there.
+        # (tb_uart_edge builds again since baud_gen's baud_inc port fix.)
       - name: Run testbenches
-        run: tb/run_sims.sh tb_uart tb_packet_parser tb_packet_tx tb_mac_lane tb_ab_integration
+        run: tb/run_sims.sh
 
 
 # model - build and run model tests
@@ -138,16 +148,47 @@ jobs:
         # The skip gate is gone: a missing harness is now a real failure.
       - name: Install Verilator
         run: sudo apt-get update && sudo apt-get install -y verilator
-      - name: Build co-simulation harness
+      - name: Build co-simulation harnesses
         run: make -C model/cosim
-      - name: Run L0 bit-exact gate (lane 5)
+      # Full-array L0 gate (C4): Verilated mac_array vs ModelExact::step(),
+        # every lane every cycle, plus rtl == model_exact == model_ideal.
+        # Short run here; the full gate is `run_l0_array 1 1000` (~12 s).
+      - name: Run full-array L0 gate (128x128, and 48 rows x 100 cols)
+        run: |
+          ./model/cosim/run_l0_array 1 50
+          ./model/cosim/run_l0_array 2 50 48 100
+      # Full-top co-sim (C5): fecim_top over a bit-accurate virtual UART,
+        # every reply byte-compared with ModelExact. Frames come from the host
+        # package's own encoder (gen_top_stimulus.py). Protocol suite:
+        # bring-up, baud switch, register map, every error path. BLOCKING.
+      - name: Run full-top co-sim, protocol paths (L1/L2 harness)
+        run: |
+          python3 model/cosim/gen_top_stimulus.py --suite protocol -o stim_protocol.bin
+          ./model/cosim/run_top stim_protocol.bin
+      # Clean computes and the short L1/L2 slice through the full top.
+        # NON-BLOCKING since 2026-11-29: both fail on the integrated design
+        # because act_buffer (B5) drives act_bcast one cycle early (every
+        # multi-row compute is wrong) and the Lane B non-idealities are not in
+        # RTL yet (read_noise, adc_quant, IR, write-path quant/D2D/stuck).
+        # Delete both continue-on-error lines the day these two pass.
+      - name: Run full-top co-sim, clean computes (L0 through the top)
+        continue-on-error: true   # 2026-11-29: until act_buffer (B5) is fixed; then delete
+        run: |
+          python3 model/cosim/gen_top_stimulus.py --suite clean -o stim_clean.bin
+          ./model/cosim/run_top stim_clean.bin --quiet
+      - name: Run full-top co-sim, short L1/L2
+        continue-on-error: true   # 2026-11-29: until B1/B4/B5/ADC are in RTL; then delete
+        run: |
+          python3 model/cosim/gen_top_stimulus.py --suite ci -o stim_ci.bin
+          ./model/cosim/run_top stim_ci.bin --quiet
+      - name: Run single-lane L0 gate (lane 5)
         run: ./model/cosim/run_l0 1 500
       # lanes 0 and 63 are the decode edge cases (lowest/highest LANE_ID)
-      - name: Run L0 gate on edge lanes (0, 63)
+      - name: Run single-lane L0 gate on edge lanes (0, 63)
         run: |
           for l in 0 63; do
-            make -C model/cosim clean
-            make -C model/cosim LANE_ID=$l
+            rm -rf model/cosim/obj_dir model/cosim/run_l0
+            make -C model/cosim run_l0 LANE_ID=$l
             ./model/cosim/run_l0 2 200
           done
 
@@ -158,24 +199,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      # GATE: skip (green, with a notice) until Lane D's package is merged.
-        # REMOVE THIS GATE once sw/pyproject.toml is on main.
-      - name: Check Python package exists
-        id: gate
-        run: |
-          if [ -f sw/pyproject.toml ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::python skipped: sw/pyproject.toml not on this branch yet (Lane D package)"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          fi
+      # No skip gate: the package (sw/pyproject.toml, Lane D) is required.
+        # Its test dependencies are the [dev] extra (pytest).
       - uses: actions/setup-python@v6
-        if: steps.gate.outputs.ready == 'true'
         with:
           python-version: '3.11'
       - name: Install package and test dependencies
-        if: steps.gate.outputs.ready == 'true'
-        run: pip install -e './sw[test]'
+        run: pip install -e './sw[dev]'
       - name: Run Python tests
-        if: steps.gate.outputs.ready == 'true'
         run: pytest sw/tests

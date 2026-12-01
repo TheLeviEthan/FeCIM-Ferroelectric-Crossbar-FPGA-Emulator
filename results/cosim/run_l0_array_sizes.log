@@ -1,0 +1,4 @@
+PASS: L0 full-array co-sim, seed 7, 8x8: 102 computes (100 random), 1679435 cycles, 1556010 checks, rtl == model_exact == model_ideal, 1.6 s
+PASS: L0 full-array co-sim, seed 7, 48x48: 102 computes (100 random), 1683515 cycles, 2347530 checks, rtl == model_exact == model_ideal, 1.7 s
+PASS: L0 full-array co-sim, seed 7, 64x64: 102 computes (100 random), 1685147 cycles, 2664138 checks, rtl == model_exact == model_ideal, 2.1 s
+PASS: L0 full-array co-sim, seed 7, 32x32: 102 computes (100 random), 1681883 cycles, 2030922 checks, rtl == model_exact == model_ideal, 1.8 s

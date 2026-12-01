@@ -1,0 +1,14 @@
+tb_uart              PASS  PASS: 260 TX->RX loopback bytes at 921600 baud
+tb_uart_edge         PASS  PASS: all three UART RX edge-case tests
+tb_packet_parser     PASS  PASS: all packet parser tests completed successfully
+tb_packet_tx         PASS  PASS: all packet_tx tests completed successfully
+tb_mac_lane          PASS  PASS tb_mac_lane
+tb_control_fsm       PASS  PASS: all control_fsm tests completed successfully
+tb_argmax            PASS  PASS: all argmax_unit tests completed successfully
+tb_display_driver    PASS  PASS: all display_driver tests completed successfully
+tb_error_recovery    PASS  PASS: all error recovery & robustness tests passed
+tb_readout           PASS  PASS: all readout tests completed successfully
+tb_ab_integration    PASS  PASS: Both stubs instantiated and elaborated
+tb_hardware_gate     PASS  PASS: all hardware gate tests completed successfully
+----
+all 12 testbenches passed

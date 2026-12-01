@@ -1,0 +1,2 @@
+PASS: L0 co-sim, lane 0, seed 2: 203 tests, 406 pass results, 38264 cycle checks, rtl == model_exact == model_ideal
+PASS: L0 co-sim, lane 63, seed 2: 203 tests, 406 pass results, 38264 cycle checks, rtl == model_exact == model_ideal

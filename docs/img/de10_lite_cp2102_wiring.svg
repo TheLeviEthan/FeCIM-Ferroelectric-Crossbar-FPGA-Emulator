@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #1e1e2e; }
+      .title { fill: #cdd6f4; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: bold; }
+      .subtitle { fill: #a6adc8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; }
+      .box { fill: #181825; stroke: #45475a; stroke-width: 2; rx: 8; }
+      .module-header { fill: #313244; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: bold; }
+      .module-title { fill: #cdd6f4; font-family: monospace; font-size: 15px; font-weight: bold; }
+      .pin-label { fill: #bac2de; font-family: monospace; font-size: 13px; }
+      .pin-note { fill: #f38ba8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: bold; }
+      .wire-tx { stroke: #fab387; stroke-width: 3.5; stroke-linecap: round; }
+      .wire-rx { stroke: #89b4fa; stroke-width: 3.5; stroke-linecap: round; }
+      .wire-gnd { stroke: #a6e3a1; stroke-width: 3.5; stroke-linecap: round; }
+      .wire-nc { stroke: #f38ba8; stroke-width: 2; stroke-dasharray: 4,4; stroke-linecap: round; }
+      .warning-box { fill: #31202b; stroke: #f38ba8; stroke-width: 1.5; rx: 6; }
+      .warning-text { fill: #f38ba8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: bold; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="900" height="500" class="bg" />
+
+  <!-- Header -->
+  <text x="40" y="45" class="title">FeCIM Hardware Replication: DE10-Lite to CP2102 USB-UART Wiring</text>
+  <text x="40" y="70" class="subtitle">Complete wiring schematic &amp; pin connections for 921,600 baud operation</text>
+
+  <!-- Warning Banner -->
+  <rect x="40" y="90" width="820" height="42" class="warning-box" />
+  <text x="60" y="116" class="warning-text">⚠️ CRITICAL: Set CP2102 jumper to 3.3V before connecting. DE10-Lite Arduino header is 3.3V LVTTL only! Do NOT connect VCC.</text>
+
+  <!-- CP2102 Box -->
+  <rect x="50" y="160" width="220" height="260" class="box" />
+  <rect x="50" y="160" width="220" height="36" fill="#313244" rx="8" />
+  <rect x="50" y="188" width="220" height="8" fill="#313244" />
+  <text x="70" y="184" class="module-title">CP2102 USB-UART</text>
+
+  <!-- CP2102 Pins -->
+  <circle cx="250" cy="220" r="5" fill="#fab387" />
+  <text x="195" y="225" class="pin-label">TXD</text>
+
+  <circle cx="250" cy="270" r="5" fill="#89b4fa" />
+  <text x="195" y="275" class="pin-label">RXD</text>
+
+  <circle cx="250" cy="320" r="5" fill="#a6e3a1" />
+  <text x="195" y="325" class="pin-label">GND</text>
+
+  <circle cx="250" cy="370" r="5" fill="#f38ba8" />
+  <text x="195" y="375" class="pin-label">VCC (NC)</text>
+
+  <text x="80" y="405" class="subtitle" font-size="11">USB-A to Host PC</text>
+
+  <!-- DE10-Lite Box -->
+  <rect x="630" y="160" width="230" height="260" class="box" />
+  <rect x="630" y="160" width="230" height="36" fill="#313244" rx="8" />
+  <rect x="630" y="188" width="230" height="8" fill="#313244" />
+  <text x="650" y="184" class="module-title">DE10-Lite (MAX 10)</text>
+
+  <!-- DE10-Lite Pins -->
+  <circle cx="650" cy="220" r="5" fill="#fab387" />
+  <text x="665" y="225" class="pin-label">ARDUINO_IO0 (PIN_AB5)</text>
+
+  <circle cx="650" cy="270" r="5" fill="#89b4fa" />
+  <text x="665" y="275" class="pin-label">ARDUINO_IO1 (PIN_AB6)</text>
+
+  <circle cx="650" cy="320" r="5" fill="#a6e3a1" />
+  <text x="665" y="325" class="pin-label">HEADER GND</text>
+
+  <circle cx="650" cy="370" r="5" fill="#585b70" />
+  <text x="665" y="375" class="pin-label">5V / 3.3V (NC)</text>
+
+  <text x="665" y="405" class="subtitle" font-size="11">Mini-USB: JTAG Programmer</text>
+
+  <!-- Wiring Lines with Crossover -->
+  <!-- TXD -> IO0 -->
+  <path d="M 255 220 L 400 220 L 500 220 L 645 220" class="wire-tx" fill="none" />
+  <!-- RXD <- IO1 -->
+  <path d="M 645 270 L 500 270 L 400 270 L 255 270" class="wire-rx" fill="none" />
+  <!-- GND -> GND -->
+  <path d="M 255 320 L 645 320" class="wire-gnd" fill="none" />
+  <!-- VCC disconnected -->
+  <path d="M 255 370 L 320 370" class="wire-nc" fill="none" />
+  <text x="330" y="375" class="pin-note">DO NOT CONNECT (Floating)</text>
+
+  <!-- Labels on Wires -->
+  <rect x="410" y="208" width="80" height="24" fill="#181825" stroke="#fab387" rx="4" />
+  <text x="420" y="225" fill="#fab387" font-family="monospace" font-size="12" font-weight="bold">TX → RX</text>
+
+  <rect x="410" y="258" width="80" height="24" fill="#181825" stroke="#89b4fa" rx="4" />
+  <text x="420" y="275" fill="#89b4fa" font-family="monospace" font-size="12" font-weight="bold">RX ← TX</text>
+
+  <rect x="410" y="308" width="80" height="24" fill="#181825" stroke="#a6e3a1" rx="4" />
+  <text x="430" y="325" fill="#a6e3a1" font-family="monospace" font-size="12" font-weight="bold">GND</text>
+
+  <!-- Summary Footer -->
+  <text x="50" y="465" class="subtitle" font-size="12">1. Connect CP2102 TXD to DE10-Lite Arduino IO0 (PIN_AB5).</text>
+  <text x="50" y="485" class="subtitle" font-size="12">2. Connect CP2102 RXD to DE10-Lite Arduino IO1 (PIN_AB6).</text>
+  <text x="480" y="465" class="subtitle" font-size="12">3. Connect CP2102 GND to DE10-Lite Arduino Header GND.</text>
+  <text x="480" y="485" class="subtitle" font-size="12">4. Program via Mini-USB (USB-Blaster); communicate via CP2102.</text>
+</svg>

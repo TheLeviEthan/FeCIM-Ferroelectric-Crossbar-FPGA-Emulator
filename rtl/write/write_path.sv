@@ -129,5 +129,4 @@ module write_path
 
     assign busy = v1 | v2 | v3 | v4 | (|wt_we);
 
-
 endmodule : write_path
