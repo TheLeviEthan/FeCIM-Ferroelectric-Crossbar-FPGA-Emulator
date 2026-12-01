@@ -1,0 +1,98 @@
+{
+  "seed": 42,
+  "split_seed": 42,
+  "elapsed_s": 30.035578451999754,
+  "all_sim_bit_exact": true,
+  "records": [
+    {
+      "sample_idx": 0,
+      "target": 1,
+      "sim_argmax": 8,
+      "sim_results": [
+        -13551,
+        29357,
+        -27590,
+        -57602,
+        1461,
+        28977,
+        28564,
+        12020,
+        48903,
+        -32296
+      ],
+      "bit_exact_sim": true
+    },
+    {
+      "sample_idx": 1,
+      "target": 0,
+      "sim_argmax": 0,
+      "sim_results": [
+        79782,
+        -30839,
+        12133,
+        -23979,
+        -39311,
+        -1481,
+        7904,
+        7949,
+        13264,
+        1847
+      ],
+      "bit_exact_sim": true
+    },
+    {
+      "sample_idx": 2,
+      "target": 9,
+      "sim_argmax": 8,
+      "sim_results": [
+        12018,
+        -38327,
+        -801,
+        3697,
+        -15323,
+        -9660,
+        -19000,
+        -8039,
+        36873,
+        33191
+      ],
+      "bit_exact_sim": true
+    },
+    {
+      "sample_idx": 3,
+      "target": 1,
+      "sim_argmax": 1,
+      "sim_results": [
+        -54797,
+        66682,
+        35404,
+        35276,
+        -41663,
+        -19645,
+        17304,
+        -88761,
+        17213,
+        3930
+      ],
+      "bit_exact_sim": true
+    },
+    {
+      "sample_idx": 4,
+      "target": 5,
+      "sim_argmax": 5,
+      "sim_results": [
+        4234,
+        11099,
+        -86170,
+        -1352,
+        -10853,
+        82838,
+        -14939,
+        -19655,
+        -4891,
+        21078
+      ],
+      "bit_exact_sim": true
+    }
+  ]
+}

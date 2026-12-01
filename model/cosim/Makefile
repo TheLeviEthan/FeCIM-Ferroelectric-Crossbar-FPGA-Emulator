@@ -57,7 +57,6 @@ run_l0_array: run_l0_array.cpp $(RTL_ARRAY) $(COMMON)
 	    --Mdir obj_dir_array -o run_l0_array \
 	    $(RTL_ARRAY) run_l0_array.cpp $(MODEL_SRC)
 	cp obj_dir_array/run_l0_array run_l0_array
-
 run_top: run_top.cpp $(RTL_TOP) $(COMMON)
 	$(VERILATOR) --cc --exe --build -j 0 $(VFLAGS) \
 	    --top-module fecim_top \
