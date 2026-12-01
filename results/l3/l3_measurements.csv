@@ -1,0 +1,16 @@
+check,setting,n,measured,expected,unit,criterion,result,note
+levels,"N=8, all 256 inputs",256,8 levels,8 levels,count,exactly 8 distinct stored values; every step within 1 LSB of 255/7 = 36.43,True,"levels [-128, -92, -56, -19, 17, 54, 90, 127]; steps [36, 36, 37, 36, 37, 36, 37]"
+d2d_sigma,"D2D_SIGMA=18, value 0",16384,77.79 mV,78.75 mV,mV,sigma within 3 % of the paper's 78.75 mV (the register realizes 77.8 mV),True,7.346 LSB; register realizes 7.348 LSB = 77.81 mV
+d2d_mean_phys,same data,16384,-0.512 LSB,0 LSB,LSB,mean within +/-0.2 LSB of 0,False,"known: floor in (ih9 * D2D_SIGMA) >> 8 (write-path-spec §5.2); decision pending, Lanes B+C"
+d2d_mean_spec,same data,16384,-0.512 LSB,-0.51 LSB,LSB,mean within +/-0.2 LSB of the -0.51 LSB the floor shift predicts,True,
+d2d_bound,same data,16384,"[-18, 17]","[-18, +17]",LSB,no sample outside the triangular bound -18 .. +17 LSB,True,
+d2d_saturation,value +120 (clipped at +127),16384,68.41 mV,< value-0 sigma,mV,information: clipping shrinks the measured sigma,,upper tail clipped at +7 LSB; 18.4 % of cells at the rail
+stuck,1% mode 0 (stuck at 0),16384,0.891 %,0.999 %,% of cells,within 3 binomial standard errors of STUCK_RATE / 65536,True,3 SE = 0.233 %; stuck values seen [0]
+stuck,1% mode 1 (stuck at +/-127),16384,0.891 %,0.999 %,% of cells,within 3 binomial standard errors of STUCK_RATE / 65536,True,"3 SE = 0.233 %; stuck values seen [-127, 127]"
+stuck,5% mode 0 (stuck at 0),16384,4.791 %,5.000 %,% of cells,within 3 binomial standard errors of STUCK_RATE / 65536,True,3 SE = 0.511 %; stuck values seen [0]
+stuck,5% mode 1 (stuck at +/-127),16384,4.791 %,5.000 %,% of cells,within 3 binomial standard errors of STUCK_RATE / 65536,True,"3 SE = 0.511 %; stuck values seen [-127, 127]"
+stuck,10% mode 0 (stuck at 0),16384,9.741 %,10.001 %,% of cells,within 3 binomial standard errors of STUCK_RATE / 65536,True,3 SE = 0.703 %; stuck values seen [0]
+stuck,10% mode 1 (stuck at +/-127),16384,9.741 %,10.001 %,% of cells,within 3 binomial standard errors of STUCK_RATE / 65536,True,"3 SE = 0.703 %; stuck values seen [-127, 127]"
+read_sigma,READ_SIGMA=12,128000,1.755 LSB,1.732 LSB,LSB,sample sigma within 5 % of 0.1443 x READ_SIGMA LSB,True,"= 18.58 mV at set A's MW; mean -0.502 LSB (floor bias, see read_noise README)"
+read_sigma,READ_SIGMA=64,128000,9.234 LSB,9.235 LSB,LSB,sample sigma within 5 % of 0.1443 x READ_SIGMA LSB,True,"= 97.77 mV at set A's MW; mean -0.477 LSB (floor bias, see read_noise README)"
+seeds,"D2D_SIGMA=18, 10 random seeds",163840,77.67-78.24 mV,band,mV,reported as a range (the plot band) with the number of distinct populations; no pass criterion,,LSB 7.336-7.390; 4 distinct populations among 10 seeds (at most 4 possible on a full tile: only hash-seed bits 15:14 change the multiset)

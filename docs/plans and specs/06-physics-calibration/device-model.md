@@ -158,7 +158,7 @@ any single set is just a configuration.
 
 | Slot | Process | Status |
 |---|---|---|
-| Set A | `dualport_fefet_mlc` — Chatterjee et al., IEEE TED 2022: dual-port HfO2 FeFET, 22 nm FDSOI, t_FE = 3 nm, BG read. **TCAD-simulated.** MW 2.7 V, ≥ 8 levels, σ_Vth 78.75 mV (→ `D2D_SIGMA` 18); read noise not reported (swept). σ/MW cross-checked against measured 28 nm arrays (`literature-survey.md` §2.4). Notes: `literature-survey.md` §2 | values extracted |
+| Set A | `dualport_fefet_mlc` — Chatterjee et al., IEEE TED 2022: dual-port HfO2 FeFET, 22 nm FDSOI, t_FE = 3 nm, BG read. **TCAD-simulated.** MW 2.7 V, ≥ 8 levels, σ_Vth 78.75 mV (→ `D2D_SIGMA` 18); read noise not reported (swept). σ/MW cross-checked against measured 28 nm arrays (`literature-survey.md` §2.4). Notes: `literature-survey.md` §2 | **documented, §7.1** (D4 cross-check open) |
 | Set B | TBD | survey in progress |
 | Set C | TBD | survey in progress |
 
@@ -172,6 +172,123 @@ rather than becoming a week-7 scramble.
 
 **If only one complete set turns out to be available,** the semester-2 cross-process
 comparison needs replacing. Know that by week 3, not week 20.
+
+
+### 7.1 Set A, documented: from published values to register values
+
+**Provenance rule for this section.** Every register value below traces to a stated number
+in a single source:
+
+> Chatterjee, Thomann, Ni, Chauhan and Amrouch, *IEEE Trans. Electron Devices* 69(9),
+> 5316–5323, 2022, doi:10.1109/TED.2022.3192808
+
+The source has a figure or section for each number. Each value is converted by arithmetic
+shown here, from `cell-physics-derivation.md` §4, and carries a §3 confidence label. A value
+the paper doesn't report is **swept**, never guessed. A value borrowed from a second
+source makes the set **composite**, and is labelled that way wherever it's used. The raw
+quantities live in `sw/fecim/parameter_sets/dualport_fefet_mlc.yaml` (device units only);
+the extraction notes are in `literature-survey.md` §2.
+
+**Set A is TCAD-simulated** (Sentaurus, calibrated to measured 22 nm FDSOI transistor and
+MFM capacitor data). It isn't measured array data. "FeCIM reproduces set A" is a statement
+of fidelity to this paper, not to silicon.
+
+The conversion identity (`cell-physics-derivation.md` §4):
+`Δw [LSB] = 255 × ΔV_th / MW`, so only σ/MW matters.
+
+#### From set A directly
+
+Device: dual-port HfO₂ FeFET, 22 nm FDSOI, t_FE = 3 nm, back-gate read.
+
+| Register | Source quantity (location) | Arithmetic | Value | Confidence |
+|---|---|---|---|---|
+| `QUANT_LEVELS` | 8 states at P(error) < 1 % (§III-C, Fig. 15d) | direct | **8** | `direct`; a **lower bound**: only 2, 4, 8 and 16 were tested, and 16 fails |
+| `QUANT_MULT` | — | `round(255 × 256 / 7)` = round(9325.71) | **9326** | exact arithmetic |
+| `D2D_SIGMA` | MW = 2.7 V (§III-B text, Fig. 10b); σ_Vth = 78.75 mV, worst state = LVT end (Fig. 12b; §III-A, Fig. 13d) | σ_w = 255 × 0.07875 / 2.7 = 7.4375 LSB; `round(2.450 × 7.4375)` = round(18.22) | **18** | `derived` |
+
+**What the registers actually realize.** The register is an integer, so the arithmetic
+can't hit the target exactly. The C9 measurements should report these values, not the
+targets:
+
+- D2D: σ = 104.51 × 18 / 256 = **7.348 LSB = 77.8 mV**, which is 1.2 % below 78.75 mV
+  (register rounding).
+- The D2D distribution is triangular, bounded at −18 … +17 LSB.
+- Its mean is about **−0.5 LSB** because the `>> 8` rounds toward −∞
+  (`write-path-spec.md` §5.2; finding from C1/C2, see the read-noise vectors README).
+
+#### Not in set A: each one swept or a design choice
+
+| Register | Situation | Handling | Range to sweep | Confidence |
+|---|---|---|---|---|
+| `READ_SIGMA` | The paper is static-only and excludes cycle-to-cycle variation (§II, last paragraph) | **Sweep.** For reference, De et al. (arXiv:2008.10363, measured HZO Fe-FinFET) report C2C σ_Vth = 17.7 mV. At set A's MW that is 255 × 0.0177 / 2.7 = 1.672 LSB, and `round(6.93 × 1.672)` = **12** (realized 0.1443 × 12 = 1.73 LSB = 18.3 mV). Any run using 12 is **composite: set A + De** and must say so. | 0, 6, 12, 24, 48, 96: 0 to 8× the De reference point | `swept` (12 alone is `estimated`) |
+| `STUCK_RATE` | No yield data | **Sweep.** `STUCK_RATE = round(65536 × p)`; bit 16 picks the stuck value (protocol §6). | p = 0, 0.5 %, 1 %, 2 %, 5 % → 0, 328, 655, 1311, 3277; 10 % (6554) as a stress point | `swept` |
+| `atten_rom` (IR drop) | A circuit property: wire resistance and array size, not the device | **Design choice.** α_i = 1 − κ·i/M with M = 128, coefficient `min(255, round(256·α_i))`. Assumes a linear bitline plus source-line drop with all rows on. AIHWKit's default wires give κ ≈ 1.4 % (`literature-survey.md` §5.3). | κ = 1 %, 5 %, 10 %, 20 %: far-row coefficients 253, 243, 231, 205 | `design` |
+| `ADC_BITS` | A converter choice | **Design choice.** Full scale is fixed at `ACC_USED_W` = 24 bits (protocol §6.5), so ≥ 24 is a no-op. | 4 to 12 | `design` |
+
+**Two caveats for the sweeps:**
+
+- **IR at reset isn't unity.** The table resets to 255, so turning IR on with an unwritten
+  table already subtracts about one code from every activation (`literature-survey.md`
+  §5.3, item 2). Always write the table before enabling `NOISE_EN.ir`.
+- **The D2D sweep must extend well above 18.** Scaled and unverified devices are far worse:
+  σ/MW ≈ 0.12, as swept by Duan et al., is `D2D_SIGMA` ≈ 75 (`literature-survey.md` §2.4).
+
+#### How to reproduce
+
+Every value above comes from the YAML in a few lines; there's no hidden constant:
+
+```python
+import yaml
+p = yaml.safe_load(open("sw/fecim/parameter_sets/dualport_fefet_mlc.yaml"))
+mw, n, s = p["memory_window_v"], p["quant_levels"], p["sigma_vth_mv"] / 1000
+regs = {
+    "QUANT_LEVELS": n,                                   # 8
+    "QUANT_MULT":   round(255 * 256 / (n - 1)),          # 9326
+    "D2D_SIGMA":    round(2.450 * 255 * s / mw),         # 18
+    "READ_SIGMA":   None,   # read_sigma_vth_mv is null: swept (§6), never filled in silently
+    "STUCK_RATE":   None,   # stuck_rate is null: swept
+}
+```
+
+Natalie's `load_parameter_set("dualport_fefet_mlc")` (D4) must produce exactly these
+values, and its test should pin all three numbers and both `None`s.
+
+**Status, 29 Nov:** D4 isn't on any branch yet, so this cross-check is still open.
+
+#### Assumptions behind these numbers
+
+1. **Set A is TCAD-simulated,** calibrated to measured 22 nm FDSOI data. It isn't a
+   measured array.
+2. **σ is the worst-case state** (the LVT end). The other states are tighter, so a single
+   `D2D_SIGMA` is conservative (Fig. 13d: σ/MW rises from about 0.02 to 0.03).
+3. **A signed weight is modelled as one quantity,** not as a differential pair of cells
+   (§8).
+4. **D2D is triangular, not Gaussian** (§8). It has the same σ as the paper's Gaussian, no
+   tails beyond about ±2.45σ, and about a −0.5 LSB offset from the floor shift.
+5. **IR drop is a per-row attenuation,** not a resistor-network solution (§8).
+
+#### Inconsistencies found while writing this (listed, not silently resolved)
+
+- **The quantization binning in `cell-physics-derivation.md` §4.1 doesn't match the RTL.**
+  - The physics row says `k = round(u/255 · (N−1))`: round to the nearest level.
+  - The RTL and the model compute `level = (u · N) >> 8`: N equal-width bins.
+  - For N = 8 they disagree on 52 of the 256 inputs, in runs at each bin edge. Example:
+    u = 19 is level 1 by the formula and level 0 in the RTL.
+  - The RTL is what's verified. Fix the formula in §4.1, or record it as a deliberate
+    choice.
+- **The quantization top level can't be reached** for 118 of the 254 values of N under
+  `write-path-spec.md` §4.1. The second shift floors, so the top level gives +126, not +127
+  (for example N = 10, 23, 24).
+  - Megan's B1 `write_path` rounds instead (`8071075`), with a comment that the model must
+    follow.
+  - N = 8 isn't affected, so set A's values are unchanged.
+  - The spec and `model_exact` should adopt the rounding. That's a one-line model change
+    plus regenerating the C1 vectors; it needs Lanes B and C together.
+- **The YAML records no `basis: simulated` field.** The simulated status is only in
+  `notes`. `literature-survey.md` §2.2 recommends adding the field to the §4 schema.
+- **The §7 table's "≥ 8 levels"** and the YAML's `quant_levels: 8 # lower bound` agree. The
+  paper's 8 is a pass at P(error) < 1 %, so the true maximum is 8 to 15. Sweep N rather
+  than presenting 8 as the device's capacity.
 
 ---
 

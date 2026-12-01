@@ -45,6 +45,9 @@ sw/fecim/datasets/
 model/cosim/run_l0
 model/cosim/run_l0_array
 model/cosim/obj_dir_array/
+model/cosim/obj_dir_top/
+model/cosim/run_top
+model/cosim/stim*.bin
 
 # ModelSim / Questa (vlib work, vsim logs) -- never commit compiled libraries
 work/

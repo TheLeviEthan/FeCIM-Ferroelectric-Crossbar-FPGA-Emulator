@@ -267,17 +267,27 @@ happened.
 
 ### 6.1 The verification matrix
 
+The rows and columns are below. **The filled matrix, with linked evidence for every cell
+or an explained gap, is `docs/verification/coverage-matrix.md`.** Earlier revisions showed
+a ✓ in every cell as a target. They're removed so that this table can't be read as a
+result.
+
 | Config | Directed | Random ×1000 | Corner | Hardware |
 |---|---|---|---|---|
-| Clean, 128×128 | ✓ | ✓ | ✓ | ✓ |
-| Quant only, N ∈ {2,3,5,8,255} | ✓ | ✓ | ✓ | ✓ |
-| D2D only, σ ∈ {0, 8, 32, 255} | ✓ | ✓ | ✓ | ✓ |
-| Read noise only | ✓ | ✓ | ✓ | ✓ |
-| Stuck only, rate ∈ {0, 1%, 10%} | ✓ | ✓ | ✓ | ✓ |
-| ADC only, bits ∈ {4, 8, 16, 24} | ✓ | ✓ | ✓ | ✓ |
-| IR only | ✓ | ✓ | ✓ | ✓ |
-| All enabled | ✓ | ✓ | ✓ | ✓ |
-| Tile 8×8, 32×32, 48×48, 128×128 | ✓ | ✓ | — | ✓ |
+| Clean, 128×128 | | | | |
+| Quant only, N ∈ {2,3,5,8,255} | | | | |
+| D2D only, σ ∈ {0, 8, 32, 255} | | | | |
+| Read noise only | | | | |
+| Stuck only, rate ∈ {0, 1%, 10%} | | | | |
+| ADC only, bits ∈ {4, 8, 16, 24} | | | | |
+| IR only | | | | |
+| All enabled | | | | |
+| Tile 8×8, 32×32, 48×48, 128×128 | | | — | |
+
+State at the 29 Nov cutoff: model side complete for every row; RTL side, L0 passes at
+array level and the protocol passes through the full top. Full-top computes fail until the
+`act_buffer` fix (B5). L1/L2 fail until the non-idealities are in RTL. No hardware run
+yet. Details and links: `docs/reports/verification-report.md`.
 
 Non-power-of-two quantization levels (3, 5) and non-multiple-of-64 tile widths (48) are there
 deliberately — they exercise the reciprocal path and the argmax mask that powers of two would
@@ -288,7 +298,8 @@ hide.
 
 ### 6.2 Corner cases, enumerated
 
-Random stimulus will not find these:
+Random stimulus will not find these. Each one is mapped to a named test in
+`docs/verification/coverage-matrix.md` §6.2.
 
 - All weights `+127`, all activations `255`, maximum positive noise — accumulator headroom
 - Same with `−128` — negative overflow and sign handling
