@@ -26,11 +26,9 @@ module mac_array
     input  logic [SEQ_AW-1:0]   seq_cnt,
     input  logic [ACT_W-1:0]    act_bcast,
     input  noise_en_t           noise_en,
-    /* verilator lint_off UNUSEDSIGNAL */       // week 5: read noise in mac_lane
     input  logic [SIGMA_W-1:0]  read_sigma,
     input  logic [31:0]         noise_seed,
     input  logic                reseed,
-    /* verilator lint_on UNUSEDSIGNAL */
     input  logic                acc_clear,
     input  logic                acc_en,
     input  logic                shift_en,
@@ -54,6 +52,7 @@ module mac_array
 
     genvar l;
     generate
+<<<<<<< HEAD
         for (l = 0; l < NUM_LANES; l++) begin : g_lane
             mac_lane #(.LANE_ID(l)) u_lane (
                 .clk        (clk),
@@ -71,6 +70,28 @@ module mac_array
                 .acc_out    (lane_acc[l])
             );
         end
+=======
+    for (l = 0; l < NUM_LANES; l = l + 1) begin : g_lane
+        mac_lane #(.LANE_ID(l)) u_lane (
+            .clk        (clk),
+            .rst_n      (rst_n),
+            .wt_we      (lane_we),
+            .wt_addr    (wt_addr),
+            .wt_data    ($signed(lane_wdata)),
+            .w_addr     (seq_cnt),
+            .act_bcast  (act_bcast),
+            .noise_en   (noise_en),
+            .read_sigma (read_sigma),
+            .noise_seed (noise_seed),
+            .reseed     (reseed),
+            .acc_clear  (acc_clear),
+            .acc_en     (acc_en),
+            .shift_en   (shift_en),
+            .shift_in   (lane_acc[l+1]),
+            .acc_out    (lane_acc[l])
+        );
+    end
+>>>>>>> fb591b2 (git apply _claude_xfer/lane-b-protected-files.patch)
     endgenerate
 
     assign lane_acc[NUM_LANES] = '0;
