@@ -16,6 +16,8 @@ from .exceptions import REG_BAUD_INC, REG_QUANT_LEVELS, REG_QUANT_MULT
 from .sim_backend import ExactSimEngine
 from .transport import SerialTransport
 
+HW_TILE_ROWS = 128  # rtl/fecim_pkg.sv TILE_ROWS: the weight-address column stride on the board
+
 
 class Crossbar:
     """
@@ -135,6 +137,17 @@ class Crossbar:
             self._sim.write_weights(raw, addr=addr)
             return
         assert self._driver is not None
+        # The board addresses weights as col * HW_TILE_ROWS + row over the FULL
+        # 128-row tile (protocol.md section 4.1), whatever the active region is.
+        # A matrix with fewer rows must go one column at a time at that stride;
+        # sent as one packed run, column 1 lands in rows 64-127 of column 0, etc.
+        if isinstance(weights_int8, np.ndarray) and weights_int8.ndim == 2 \
+                and weights_int8.shape[0] < HW_TILE_ROWS:
+            rows, cols = weights_int8.shape
+            for c in range(cols):
+                col = raw[c * rows:(c + 1) * rows]
+                self._driver.write_weights(col, addr=addr + c * HW_TILE_ROWS, chunk_size=chunk_size)
+            return
         self._driver.write_weights(raw, addr=addr, chunk_size=chunk_size)
 
     def write_act(
