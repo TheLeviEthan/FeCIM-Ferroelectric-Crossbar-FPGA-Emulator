@@ -9,9 +9,12 @@
 // Latency WR_LAT = 5. addr/data/we travel together, so the exact value is
 // invisible to the lanes; only `busy` matters to the control FSM.
 //
-// Deviation from write-path-spec.md §4.1: the second shift rounds
-// ((level*mult + 128) >> 8) so the top level always reaches +127.
-// model_exact must match.
+// Quantization follows write-path-spec.md §4.1 exactly: both shifts floor,
+// u_q = ((u*N >> 8) * QUANT_MULT) >> 8, matching model_exact and the golden
+// vectors in tb/golden/write_path/. (An earlier version rounded the second
+// shift, +128 before >> 8, which put levels one code off the model.) For
+// some N, QUANT_MULT rounds down and the top level reaches +126, not +127;
+// that is the specified behaviour. N = 8 (parameter set A) reaches +127.
 //=============================================================================
 module write_path
     import fecim_pkg::*;
@@ -74,11 +77,11 @@ module write_path
         lvl2 <= lvl_full[15:8];                        // 0..N-1
     end
 
-    //--- S3: u_q = (level * QUANT_MULT + 128) >> 8; bypass mux --------------
+    //--- S3: u_q = (level * QUANT_MULT) >> 8; bypass mux ---------------------
     logic signed [25:0] sc_full;
     logic [7:0]         wq;
-    assign sc_full = $signed({1'b0, lvl2}) * $signed({1'b0, quant_mult})
-                   + 26'sd128;                         // <= 65,535, see header
+    assign sc_full = $signed({1'b0, lvl2}) * $signed({1'b0, quant_mult});
+                                                       // <= 65,280 for a matched pair
     assign wq      = sc_full[15:8] ^ 8'h80;            // back to int8
 
     logic               v3;
