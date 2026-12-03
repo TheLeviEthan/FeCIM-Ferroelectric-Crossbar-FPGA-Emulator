@@ -165,19 +165,17 @@ jobs:
         run: |
           python3 model/cosim/gen_top_stimulus.py --suite protocol -o stim_protocol.bin
           ./model/cosim/run_top stim_protocol.bin
-      # Clean computes and the short L1/L2 slice through the full top.
-        # NON-BLOCKING since 2026-11-29: both fail on the integrated design
-        # because act_buffer (B5) drives act_bcast one cycle early (every
-        # multi-row compute is wrong) and the Lane B non-idealities are not in
-        # RTL yet (read_noise, adc_quant, IR, write-path quant/D2D/stuck).
-        # Delete both continue-on-error lines the day these two pass.
+      # Clean computes through the full top. BLOCKING again since 2026-12-03:
+        # the act_buffer timing fix (act_bcast valid at N+2) makes all 15 pass.
+        # The short L1/L2 slice below stays non-blocking: D2D, stuck-at, read
+        # noise, IR drop and ADC are not in RTL yet (write-path quantization
+        # is, and passes). Delete its continue-on-error the day it passes.
       - name: Run full-top co-sim, clean computes (L0 through the top)
-        continue-on-error: true   # 2026-11-29: until act_buffer (B5) is fixed; then delete
         run: |
           python3 model/cosim/gen_top_stimulus.py --suite clean -o stim_clean.bin
           ./model/cosim/run_top stim_clean.bin --quiet
       - name: Run full-top co-sim, short L1/L2
-        continue-on-error: true   # 2026-11-29: until B1/B4/B5/ADC are in RTL; then delete
+        continue-on-error: true   # until D2D, stuck-at, read noise, IR and ADC are in RTL; then delete
         run: |
           python3 model/cosim/gen_top_stimulus.py --suite ci -o stim_ci.bin
           ./model/cosim/run_top stim_ci.bin --quiet
