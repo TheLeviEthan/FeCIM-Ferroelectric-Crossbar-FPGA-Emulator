@@ -132,4 +132,11 @@ module write_path
 
     assign busy = v1 | v2 | v3 | v4 | (|wt_we);
 
+    // Bits deliberately not used: NOISE_EN other than .quant (D2D and
+    // stuck-at are pass-through until B2/B3), and the product bits outside
+    // the [15:8] slice each stage keeps. Same sink pattern as display_driver.
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, noise_en[5:1], lvl_full[17:16], lvl_full[7:0],
+                          sc_full[25:16], sc_full[7:0], 1'b0};
+
 endmodule : write_path

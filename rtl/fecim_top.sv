@@ -104,6 +104,7 @@ module fecim_top
     ctrl_state_e           ctrl_state;
     logic                  compute_busy, compute_done, run_start;
     logic [31:0]           cycle_cnt;
+    logic                  wr_busy;     // write_path in flight; no consumer yet
 
     // Response path
     logic                  rd_go, rd_argmax;
@@ -341,7 +342,7 @@ module fecim_top
         .wt_we        (wt_we),
         .wt_addr      (wt_addr),
         .wt_data      (wt_data),
-        .busy         ()
+        .busy         (wr_busy)
     );
 
     act_buffer u_act_buffer (
@@ -408,5 +409,15 @@ module fecim_top
         .argmax_val    (argmax_val),
         .argmax_second (argmax_second)
     );
+
+    // Intentionally unused for now. Same sink pattern as display_driver:
+    // lint -Wall exempts *unused* names, and synthesis removes the logic.
+    //   d2d_sigma, stuck_rate  -> write_path stages S4/S5 when D2D (B2) and
+    //                             stuck-at (B3) land; drop them from here then
+    //   wr_busy                -> nothing waits on weight writes: a COMPUTE
+    //                             packet arrives hundreds of cycles after the
+    //                             last weight byte, and write latency is 5
+    logic _unused_ok;
+    assign _unused_ok = &{1'b0, d2d_sigma, stuck_rate, wr_busy, 1'b0};
 
 endmodule : fecim_top
