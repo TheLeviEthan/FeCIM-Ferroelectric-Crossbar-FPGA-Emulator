@@ -132,7 +132,10 @@ module mac_lane_demo_top
 
     mac_lane #(.LANE_ID(0)) u_lane (
         .clk, .rst_n, .wt_we, .wt_addr, .wt_data, .w_addr, .act_bcast,
-        .noise_en (NOISE_NONE),
+        .noise_en   (NOISE_NONE),        // clean datapath demo
+        .read_sigma ('0),
+        .noise_seed ('0),
+        .reseed     (1'b0),
         .acc_clear, .acc_en,
         .shift_en (1'b0),
         .shift_in ('0),

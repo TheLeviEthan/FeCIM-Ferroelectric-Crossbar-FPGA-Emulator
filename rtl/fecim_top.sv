@@ -26,9 +26,19 @@ module fecim_top
     assign clk = MAX10_CLK1_50;
 
     // synthesis translate_off
+<<<<<<< HEAD
     // Elaboration-time parameter checks (no hardware).
     fecim_pkg_checks u_pkg_checks ();
     // synthesis translate_on
+=======
+    // Elaboration-time parameter checks (no hardware). Hidden from Quartus:
+    // Quartus 23.1 Lite crashes (VRFX internal error) resolving this module's
+    // package import. Verilator ignores translate_off, so CI lint still runs it.
+    // synthesis translate_off
+    fecim_pkg_checks u_pkg_checks ();
+    // synthesis translate_on
+    // synthesis translate_on
+>>>>>>> fb591b2 (git apply _claude_xfer/lane-b-protected-files.patch)
 
     //-------------------------------------------------------------------------
     // Reset and slow asynchronous inputs
@@ -338,10 +348,20 @@ module fecim_top
         .noise_en     (noise_en),
         .quant_levels (quant_levels),
         .quant_mult   (quant_mult),
+<<<<<<< HEAD
         .wt_we        (wt_we),
         .wt_addr      (wt_addr),
         .wt_data      (wt_data),
         .busy         ()
+=======
+        .d2d_sigma    (d2d_sigma),
+        .noise_seed_lo(noise_seed[15:0]),    // only [15:0] reach the write path
+        .stuck_rate   (stuck_rate),
+        .lane_we      (lane_we),
+        .lane_sel     (lane_sel),
+        .lane_waddr   (lane_waddr),
+        .lane_wdata   (lane_wdata)
+>>>>>>> fb591b2 (git apply _claude_xfer/lane-b-protected-files.patch)
     );
 
     act_buffer u_act_buffer (

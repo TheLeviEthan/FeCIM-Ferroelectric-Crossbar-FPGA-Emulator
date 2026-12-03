@@ -2,13 +2,15 @@
 //=============================================================================
 // mac_lane.sv -- one crossbar column per pass.
 //
-// Week 2: clean datapath only. Read noise (week 5) adds noise_q at the w_n add;
-// ADC is shared at the drain-chain output, not in the lane.
+// Clean datapath plus per-lane read noise (B4, mac-array-spec §5): read_noise
+// adds noise_q at the w_n add when NOISE_EN.read is set. With it clear the
+// lane is bit-identical to the clean datapath, but the LFSR still advances on
+// every acc_en. ADC is shared at the drain-chain output, not in the lane.
 //
 // Pipeline (activation-buffer-spec.md Â§4):
 //   N   : w_addr -> weight M9K address            acc_en high = row issued
-//   N+1 : M9K out -> w_align                      v1
-//   N+2 : w_n = w_align (+ noise), 9x9 multiply   v2 gates prod
+//   N+1 : M9K out -> w_align; noise_q registered  v1
+//   N+2 : w_n = w_align + noise, 9x9 multiply     v2 gates prod
 //   N+3 : accumulate                              v3 gates acc
 // acc_en is ISSUE-aligned and delayed internally. The FSM holds in ACC for
 // LANE_PIPE_DEPTH cycles with acc_en LOW. If LANE_PIPE_DEPTH changes to 4,
@@ -30,9 +32,10 @@ module mac_lane
     // Compute
     input  logic [SEQ_AW-1:0]          w_addr,      // seq_cnt = {pass, row}
     input  logic [ACT_W-1:0]           act_bcast,   // valid in cycle N+2
-    /* verilator lint_off UNUSEDSIGNAL */
-    input  noise_en_t                  noise_en,    // used from week 5
-    /* verilator lint_on UNUSEDSIGNAL */
+    input  noise_en_t                  noise_en,    // uses .read
+    input  logic [SIGMA_W-1:0]         read_sigma,  // {1'b0, READ_SIGMA[7:0]}, /512
+    input  logic [31:0]                noise_seed,  // loaded on reset / reseed only
+    input  logic                       reseed,      // CTRL[2] strobe
     input  logic                       acc_clear,
     input  logic                       acc_en,      // row issued this cycle
 
@@ -48,16 +51,13 @@ module mac_lane
     //-------------------------------------------------------------------------
     logic [ROW_AW-1:0] wt_row;
     logic [COL_AW-1:0] wt_col;
-    /* verilator lint_off UNUSEDSIGNAL */
-    logic [COL_AW-1:0] wt_pass;                     // upper bits always zero
-    /* verilator lint_on UNUSEDSIGNAL */
     logic [SEQ_AW-1:0] wt_local;
     logic              wt_mine;
 
     assign wt_row   = wt_addr[ROW_AW-1:0];
     assign wt_col   = wt_addr[ROW_AW +: COL_AW];
-    assign wt_pass  = wt_col >> LANE_AW;
-    assign wt_local = {wt_pass[SEQ_AW-ROW_AW-1:0], wt_row};
+    // pass = col div NUM_LANES: the top SEQ_AW-ROW_AW bits of the column
+    assign wt_local = {wt_col[COL_AW-1 -: SEQ_AW-ROW_AW], wt_row};
     assign wt_mine  = wt_we && (wt_col[LANE_AW-1:0] == LANE_ID[LANE_AW-1:0]);
 
     //-------------------------------------------------------------------------
@@ -89,15 +89,43 @@ module mac_lane
     always_ff @(posedge clk) w_align <= w_rd;
 
     //-------------------------------------------------------------------------
+    // Read noise: LFSR advances on acc_en (cycle N), sample registered in
+    // N+1, so noise_q lines up with w_align in N+2 (mac-array-spec §5.5).
+    //-------------------------------------------------------------------------
+    logic signed [NOISE_W-1:0] noise_q;
+
+    read_noise #(.LANE_ID(LANE_ID)) u_noise (
+        .clk        (clk),
+        .rst_n      (rst_n),
+        .noise_seed (noise_seed),
+        .reseed     (reseed),
+        .advance    (acc_en),
+        .sigma      (read_sigma),
+        .noise_q    (noise_q)
+    );
+
+    //-------------------------------------------------------------------------
     // N+2: w_n and 9x9 SIGNED multiply. Both operands signed so two lanes'
     // multipliers can share one block (shared signa/signb). Do not make
     // either operand unsigned.
+    //
+    // |w| <= 128 and |noise| <= 127 (clamp), so w_n is -255..+254: 9 bits
+    // signed. The add needs no saturation (§5.4); widening it doubles the
+    // array's multiplier cost.
     //-------------------------------------------------------------------------
+<<<<<<< HEAD
     logic signed [W_N_W-1:0]  w_n;
     logic signed [W_N_W-1:0]  act9;
     (* multstyle = "dsp" *) logic signed [PROD_W-1:0] prod;
+=======
+    logic signed [NOISE_W-1:0] noise_term;
+    logic signed [W_N_W-1:0]   w_n;
+    logic signed [W_N_W-1:0]   act9;
+    logic signed [PROD_W-1:0]  prod;
+>>>>>>> fb591b2 (git apply _claude_xfer/lane-b-protected-files.patch)
 
-    assign w_n  = {w_align[WEIGHT_W-1], w_align};   // sign-extend; + noise_q in week 5
+    assign noise_term = noise_en.read ? noise_q : '0;
+    assign w_n  = W_N_W'(w_align) + W_N_W'(noise_term);   // both sign-extended
     assign act9 = {1'b0, act_bcast};                // zero-extend to signed-positive
 
     // No reset, so Quartus can absorb this into the multiplier output register
@@ -117,5 +145,11 @@ module mac_lane
     end
 
     assign acc_out = acc;
+
+    // Write-time and drain-time enables are applied outside the lane.
+    // (*unused* names are exempt from Verilator's UNUSEDSIGNAL; not a waiver.)
+    logic unused_noise_en;
+    assign unused_noise_en = ^{noise_en.quant, noise_en.d2d, noise_en.stuck,
+                               noise_en.ir, noise_en.adc};
 
 endmodule : mac_lane
