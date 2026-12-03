@@ -2,7 +2,7 @@
 CLI for week-9 degradation sweeps (sim & hardware overlay) and slide PNG export.
 
 Run to Test:
-PYTHONPATH=sw python3 sw/examples/run_week9_degradation.py --backend sim --seed 42 --n-samples 50 --n-seeds 5 --axis d2d_sigma --values 0 8 16 31 64 --set-a-x 31.0 --sweep-dir results/week9_sweeps --slides-dir results/slides
+- PYTHONPATH=sw python3 sw/examples/run_week9_degradation.py --backend sim --seed 42 --n-samples 50 --n-seeds 5 --axis d2d_sigma --values 0 8 16 31 64 --set-a-x 31.0 --sweep-dir results/week9_sweeps --slides-dir results/slides
 """
 
 import argparse
