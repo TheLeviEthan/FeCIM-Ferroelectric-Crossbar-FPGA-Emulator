@@ -19,26 +19,12 @@
 // pipeline is deep for timing, not throughput. Writes and COMPUTE never
 // overlap (host lockstep), so no busy output is needed.
 //
-// Conventions fixed by the model (tb/golden/write_path/README.md):
-//   * Quantization is ((level * QUANT_MULT) >> 8) - 128, NOT rounded. For
-//     some N (10, 255) the top level is +126, not +127. Earlier revisions of
-//     this file rounded (+128) to reach +127; that disagreed with model_exact.
-//   * Hashes use the GLOBAL cell address (bulk_addr = col*TILE_ROWS + row)
-//     and seed noise_seed[15:0] ^ SEED_D2D / SEED_STUCK.
-//   * D2D: ih9 = h[7:0] + h[15:8] - 255 (triangular, Irwin-Hall n = 2), scaled
-//     (ih9 * D2D_SIGMA) >>> 8, SATURATING add to +127 / -128, never wrap.
-//     Triangular n = 2 replaced the earlier Irwin-Hall n = 4 deliberately:
-//     16-bit hash rounds cost 1 multiplier block each, a 32-bit hash 4, and
-//     16 bits give only two bytes. The report must disclose it (spec §5.1).
-//   * Stuck-at: hit when h_stuck < STUCK_RATE[15:0] (strict). Mode [16]:
-//     0 -> 0, 1 -> +/-127 with the sign from h_d2d[15] (1 = -127). The D2D
-//     hash is computed for the sign even when NOISE_EN.d2d is clear. Stuck
-//     overrides quantization and D2D.
-//
-// Multipliers (spec §8): u*N and ih9*sigma are 9x9 signed (pack 2/block);
-// level*QUANT_MULT is 9x17 (1 block); the two hashes are 16x16 x2 each
-// (4 blocks). Six blocks total. All operands signed or zero-extended to
-// signed-positive -- the shared-signedness rule in fecim_pkg.
+// Quantization follows write-path-spec.md §4.1 exactly: both shifts floor,
+// u_q = ((u*N >> 8) * QUANT_MULT) >> 8, matching model_exact and the golden
+// vectors in tb/golden/write_path/. (An earlier version rounded the second
+// shift, +128 before >> 8, which put levels one code off the model.) For
+// some N, QUANT_MULT rounds down and the top level reaches +126, not +127;
+// that is the specified behaviour. N = 8 (parameter set A) reaches +127.
 //=============================================================================
 module write_path
     import fecim_pkg::*;
@@ -133,17 +119,12 @@ module write_path
         hs2  <= hash_round1(hs1);
     end
 
-    //=========================================================================
-    // S3: u_q = (level * QUANT_MULT) >> 8, keep [7:0], back to int8.
-    // A mismatched N / QUANT_MULT pair wraps exactly as the model does.
-    //=========================================================================
-    // Keep [7:0] of (level*mult) >> 8, i.e. product bits [15:8]. The higher
-    // bits are non-zero only for a mismatched N / QUANT_MULT pair, which wraps
-    // exactly as the model does.
+    //--- S3: u_q = (level * QUANT_MULT) >> 8; bypass mux ---------------------
     logic signed [25:0] sc_full;
     logic [7:0]         wq;
     assign sc_full = $signed({1'b0, lvl2}) * $signed({1'b0, quant_mult});
-    assign wq      = sc_full[15:8] ^ 8'h80;            // u_q - 128
+                                                       // <= 65,280 for a matched pair
+    assign wq      = sc_full[15:8] ^ 8'h80;            // back to int8
 
     logic               v3, d3, s3;
     logic [CELL_AW-1:0] a3;

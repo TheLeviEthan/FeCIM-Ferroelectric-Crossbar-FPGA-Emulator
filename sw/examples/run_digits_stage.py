@@ -110,8 +110,11 @@ def main() -> None:
             if owns_cb:
                 active_cb.close()
 
+        # run_bit_exact_stage_demo opens its own connection to the board.
+        # Windows allows one open handle per COM port, so release ours first
+        # (otherwise: "could not open port 'COM6': Access is denied").
         if hw_cb is not None:
-            hw_cb.close()   # free COM6; the bit-exact demo opens its own connection
+            hw_cb.close()
             hw_cb = None
 
         demo = run_bit_exact_stage_demo(
@@ -122,7 +125,10 @@ def main() -> None:
             record_seconds=args.record_seconds,
             backup_path=args.backup_out if args.record_seconds > 0.0 else None,
         )
-        print(f"Bit-exact sim check: {demo['all_sim_bit_exact']}")
+        print(f"Bit-exact sim check (sim vs sim): {demo['all_sim_bit_exact']}")
+        hw = [bool(r["bit_exact_hw_vs_sim"]) for r in demo["records"] if "bit_exact_hw_vs_sim" in r]
+        if hw:
+            print(f"Board vs model, bit-exact: {all(hw)} ({sum(hw)}/{len(hw)} samples)")
         if args.record_seconds > 0.0:
             print(f"Saved backup recording to {args.backup_out}")
     finally:

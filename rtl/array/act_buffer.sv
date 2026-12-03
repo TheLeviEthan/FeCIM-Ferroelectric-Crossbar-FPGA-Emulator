@@ -59,61 +59,20 @@ module act_buffer
     logic in_range;
     assign in_range = (bulk_addr < 16'(TILE_ROWS));
 
-<<<<<<< HEAD
+    // Pipeline (activation-buffer-spec §4), matched to the lane weight path:
+    //   N   : act_addr presented
+    //   N+1 : M9K registered read  -> act_rd
+    //   N+2 : broadcast register   -> act_bcast, valid at every lane
+    // A single register here (act_bcast <= act_mem[act_addr]) made the
+    // activation valid at N+1, one cycle ahead of the weight, so every
+    // multi-row compute paired row r's weight with row r+1's activation.
     (* ramstyle = "M9K" *) logic [ACT_W-1:0] act_mem [0:TILE_ROWS-1];
+    logic [ACT_W-1:0] act_rd;
     always_ff @(posedge clk) begin
         if (bulk_we && (bulk_target == TGT_ACT))
             act_mem[bulk_addr[ROW_AW-1:0]] <= bulk_data;
-        act_bcast <= act_mem[act_addr];
+        act_rd    <= act_mem[act_addr];
+        act_bcast <= act_rd;
     end
-=======
-    //--- activation M9K: registered read, cycle N -> N+1 ---------------------
-    (* ramstyle = "M9K" *) logic [ACT_W-1:0] act_mem [TILE_ROWS];
-    logic [ACT_W-1:0]  act_rd;
-    logic [ROW_AW-1:0] row_d1;
-
-    always_ff @(posedge clk) begin
-        if (bulk_we && bulk_target == TGT_ACT && in_range)
-            act_mem[bulk_addr[ROW_AW-1:0]] <= bulk_data;
-        act_rd <= act_mem[act_addr];
-        row_d1 <= act_addr;
-    end
-
-    //--- attenuation table: flops, reset to all 255 --------------------------
-    logic [7:0] atten_rom [TILE_ROWS];
-    logic       atten_we;
-    assign atten_we = bulk_we && (bulk_target == TGT_ATTEN) && in_range;
-
-    genvar r;
-    generate
-    for (r = 0; r < TILE_ROWS; r = r + 1) begin : g_atten
-        always_ff @(posedge clk or negedge rst_n) begin
-            if (!rst_n)                                              atten_rom[r] <= 8'hFF;
-            else if (atten_we && bulk_addr[ROW_AW-1:0] == ROW_AW'(r)) atten_rom[r] <= bulk_data;
-        end
-    end
-    endgenerate
-
-    //--- N+1: shared IR multiply, then the broadcast register ----------------
-    // Both operands zero-extended to signed-positive: signed x signed, the
-    // shared-signedness rule (fecim_pkg header). Product 0..65,025.
-    logic signed [17:0] ir_prod;
-    logic [7:0]         act_atten;
-
-    assign ir_prod   = $signed({1'b0, act_rd}) * $signed({1'b0, atten_rom[row_d1]});
-    assign act_atten = ir_prod[15:8];                  // floor, unsigned
-
-    // Plain register with high fanout: Quartus duplicates it during fitting
-    // (activation-buffer-spec §5). No reset, so it can be duplicated freely.
-    always_ff @(posedge clk)
-        act_bcast <= noise_en.ir ? act_atten : act_rd;
-
-    // Bits that are zero by range, and enables that belong to other blocks.
-    // (*unused* names are exempt from Verilator's UNUSEDSIGNAL; not a waiver.)
-    logic unused_bits;
-    assign unused_bits = ^{ir_prod[17:16], ir_prod[7:0],
-                           noise_en.quant, noise_en.d2d, noise_en.read,
-                           noise_en.stuck, noise_en.adc};
->>>>>>> fb591b2 (git apply _claude_xfer/lane-b-protected-files.patch)
 
 endmodule : act_buffer
