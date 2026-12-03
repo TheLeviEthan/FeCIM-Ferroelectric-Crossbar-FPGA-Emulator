@@ -1,5 +1,18 @@
-"""Stage runner for load_digits logistic regression, accuracy report, HEX display, and 30-s backup."""
-# Run <PYTHONPATH=sw python3 sw/examples/run_digits_stage.py --backend sim --seed 42 --split-seed 42 --record-seconds 30 --backup-out results/stage_30s.json> to test
+"""Stage runner for load_digits logistic regression, accuracy report, HEX display, and 30-s backup.
+
+Run to Test:
+- PYTHONPATH=sw python3 sw/examples/run_digits_stage.py --backend sim --seed 42 --split-seed 42 --record-seconds 30 --backup-out results/stage_30s.json
+- PYTHONPATH=sw python sw/examples/run_digits_stage.py --backend serial --port /dev/ttyUSB0
+
+
+- python sw/examples/run_digits_stage.py --backend serial --port COM6
+
+# Option A: Drop conductance levels to binary (say out loud: "Dropping conductance levels from 8 to 2")
+- PYTHONPATH=sw python3 sw/examples/run_digits_stage.py --backend serial --port /dev/ttyUSB0 --seed 42 --split-seed 42 --quant-levels 2
+
+# Option B: Raise cell-to-cell D2D variation (say out loud: "Raising device-to-device conductance variation sigma")
+- PYTHONPATH=sw python3 sw/examples/run_digits_stage.py --backend serial --port /dev/ttyUSB0 --seed 42 --split-seed 42 --d2d-sigma 120 --noise-en 1
+"""
 
 import argparse
 import json
@@ -96,6 +109,10 @@ def main() -> None:
         finally:
             if owns_cb:
                 active_cb.close()
+
+        if hw_cb is not None:
+            hw_cb.close()   # free COM6; the bit-exact demo opens its own connection
+            hw_cb = None
 
         demo = run_bit_exact_stage_demo(
             n_samples=args.demo_samples,
