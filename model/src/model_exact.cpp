@@ -134,7 +134,6 @@ std::vector<std::int32_t> ModelExact::compute() {
     const bool en_adc  = (cfg_.noise_en & NOISE_ADC)  != 0;
     // ADC_BITS is a 5-bit port in the RTL; adc_quantize() uses bits [4:0].
     const auto adc_bits = static_cast<std::uint8_t>(cfg_.adc_bits & 0x1F);
-
     // The sequencer rounds the pass count up and drains full lane groups
     // (control-fsm-spec §3).
     const int rows   = rows_eff();

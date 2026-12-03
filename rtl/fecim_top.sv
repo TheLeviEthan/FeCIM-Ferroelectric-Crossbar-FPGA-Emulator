@@ -131,6 +131,9 @@ module fecim_top
     logic [LANE_AW-1:0]    lane_sel;
     logic [SEQ_AW-1:0]     lane_waddr;
     logic [WEIGHT_W-1:0]   lane_wdata;
+    logic [NUM_LANES-1:0]  wt_we;
+    logic [ROW_AW+COL_AW-1:0] wt_addr;
+    logic signed [WEIGHT_W-1:0] wt_data;
     logic [ACT_W-1:0]      act_bcast;
     logic [ACC_W-1:0]      chain_out, adc_out;
     logic [COL_AW-1:0]     result_raddr;
@@ -138,6 +141,11 @@ module fecim_top
     logic                  results_valid;
     logic [COL_AW-1:0]     argmax_idx;
     logic [ACC_W-1:0]      argmax_val, argmax_second;
+
+    assign lane_we    = |wt_we;
+    assign lane_sel   = wt_addr[ROW_AW +: LANE_AW];
+    assign lane_waddr = {wt_addr[ROW_AW+COL_AW-1:ROW_AW+LANE_AW], wt_addr[ROW_AW-1:0]};
+    assign lane_wdata = wt_data;
 
     //=========================================================================
     // Lane A
@@ -330,12 +338,10 @@ module fecim_top
         .noise_en     (noise_en),
         .quant_levels (quant_levels),
         .quant_mult   (quant_mult),
-        .d2d_sigma    (d2d_sigma),
-        .stuck_rate   (stuck_rate),
-        .lane_we      (lane_we),
-        .lane_sel     (lane_sel),
-        .lane_waddr   (lane_waddr),
-        .lane_wdata   (lane_wdata)
+        .wt_we        (wt_we),
+        .wt_addr      (wt_addr),
+        .wt_data      (wt_data),
+        .busy         ()
     );
 
     act_buffer u_act_buffer (
